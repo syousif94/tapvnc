@@ -1,4 +1,4 @@
-# RemoteDesk — iPhone/iPad client for macOS Screen Sharing (High Performance)
+# TapVNC — iPhone/iPad client for macOS Screen Sharing (High Performance)
 
 ## Profiles
 
