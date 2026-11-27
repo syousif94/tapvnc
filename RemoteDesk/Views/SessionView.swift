@@ -127,11 +127,18 @@ struct SessionView: View {
                         .frame(width: 1, height: 1)
                         .allowsHitTesting(false)
                 default:
-                    // Centre status text across the whole screen, not just the safe area. Applied
-                    // here rather than on the ZStack so `RemoteCanvas` still sees the real insets.
-                    status(session.state)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .ignoresSafeArea(.container, edges: .horizontal)
+                    if session.hasPicture {
+                        // Already had a picture: keep the last frame up, frozen, under the status.
+                        RemoteCanvas(session: session, inputMode: inputMode, layoutSize: layoutSize)
+                            .allowsHitTesting(false)
+                            .overlay { overPicture(session.state).transition(.opacity) }
+                    } else {
+                        // Centre status text across the whole screen, not just the safe area. Applied
+                        // here rather than on the ZStack so `RemoteCanvas` still sees the real insets.
+                        status(session.state)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .ignoresSafeArea(.container, edges: .horizontal)
+                    }
                 }
             }
         }
@@ -157,6 +164,37 @@ struct SessionView: View {
         }
     }
 
+    /// Status shown over the frozen last picture.
+    @ViewBuilder
+    private func overPicture(_ state: SessionState) -> some View {
+        switch state {
+        case .failed(let msg):
+            BlurBackdrop(radius: 380) {
+                ContentUnavailableView {
+                    Label("Couldn't connect", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(msg)
+                } actions: {
+                    Button("Try Again") { needsPassword = true }
+                    Button("Close") { dismiss() }
+                }
+                .foregroundStyle(.white)
+            }
+        case .disconnected:
+            BlurBackdrop(radius: 380) {
+                ContentUnavailableView {
+                    Label("Disconnected", systemImage: "wifi.slash")
+                } actions: {
+                    Button("Reconnect") { needsPassword = true }
+                    Button("Close") { dismiss() }
+                }
+                .foregroundStyle(.white)
+            }
+        default:
+            ReconnectingOverlay()
+        }
+    }
+
     /// Key-bar keys honour the latched modifiers, then release them.
     private func tapKey(_ keysym: UInt32) {
         guard let session else { return }
@@ -168,7 +206,9 @@ struct SessionView: View {
     }
 
     private func start() async {
-        let s = SessionFactory.make(for: host)
+        let previous = session
+        previous?.disconnect()
+        let s = SessionFactory.make(for: host, previous: previous)
         session = s
         let pw = password
         password = ""
@@ -194,6 +234,21 @@ struct SessionView: View {
 /// radially fading blur. Swallows touches so nothing is sent to a half-open connection.
 private struct ReconnectingOverlay: View {
     var body: some View {
+        BlurBackdrop {
+            ProgressView()
+                .controlSize(.large)
+                .tint(.white)
+        }
+        .accessibilityLabel("Reconnecting")
+    }
+}
+
+/// A dark blur that's strongest in the middle and fades out toward the edges, with content centred on it.
+private struct BlurBackdrop<Content: View>: View {
+    var radius: CGFloat = 220
+    @ViewBuilder var content: Content
+
+    var body: some View {
         ZStack {
             Rectangle()
                 .fill(.ultraThinMaterial)
@@ -201,14 +256,11 @@ private struct ReconnectingOverlay: View {
                 .mask {
                     RadialGradient(
                         colors: [.black, .black.opacity(0.85), .clear],
-                        center: .center, startRadius: 0, endRadius: 220)
+                        center: .center, startRadius: 0, endRadius: radius)
                 }
-            ProgressView()
-                .controlSize(.large)
-                .tint(.white)
+            content
         }
         .ignoresSafeArea()
         .contentShape(Rectangle())
-        .accessibilityLabel("Reconnecting")
     }
 }

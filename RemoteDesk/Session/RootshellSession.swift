@@ -42,7 +42,10 @@ final class RootshellSession: RemoteSession {
         }
     }
 
-    let frameStore = FrameStore()
+    let frameStore: FrameStore
+    /// A picture is on screen: one arrived on this connection, or one was carried over from the
+    /// previous attempt. The UI keeps showing it through drops, failures and retries.
+    private(set) var hasPicture = false
 
     private let host: Host
     @ObservationIgnored private let vnc: VNCSession
@@ -53,8 +56,16 @@ final class RootshellSession: RemoteSession {
     @ObservationIgnored private var hasConnected = false
     @ObservationIgnored private var lockObservers: [NSObjectProtocol] = []
 
-    init(host: Host) {
+    /// `previous` hands over the last picture, cursor and pointer position from an earlier attempt.
+    init(host: Host, previous: (any RemoteSession)? = nil) {
         self.host = host
+        frameStore = previous?.frameStore ?? FrameStore()
+        if let previous, previous.hasPicture {
+            hasPicture = true
+            canvasSize = previous.canvasSize
+            cursor = previous.cursor
+            cursorPosition = previous.cursorPosition
+        }
         vnc = VNCSession(configuration: host.configuration)
         vnc.onServerClipboardText = { text in UIPasteboard.general.string = text }
         // Layer commits while the device is locked get the process killed; decoding carries on.
@@ -181,14 +192,14 @@ final class RootshellSession: RemoteSession {
         if w > 0, h > 0, CGSize(width: w, height: h) != canvasSize {
             let first = canvasSize == .zero
             canvasSize = CGSize(width: w, height: h)
-            frameStore.configure(canvas: canvasSize, tileCount: 1)
+            frameStore.setCanvas(canvasSize)
             if first { cursorPosition = CGPoint(x: w / 2, y: h / 2) }
         }
-        cursor = vnc.remoteCursor.map {
+        if let c = vnc.remoteCursor.map({
             RemoteCursor(image: $0.image,
                          hotspot: CGPoint(x: $0.hotspotX, y: $0.hotspotY),
                          size: CGSize(width: $0.width, height: $0.height))
-        }
+        }) { cursor = c }
 
         switch vnc.connectionState {
         case .reconnecting: isReconnecting = true
@@ -237,11 +248,13 @@ final class RootshellSession: RemoteSession {
             lastBuffer = buffer
             frameStore.publish(buffer, tile: 0)
             pip.enqueue(buffer)
+            if !hasPicture { hasPicture = true }
         case .image(let image):
             guard image !== lastImage, let buffer = converter.buffer(from: image) else { return }
             lastImage = image
             frameStore.publish(buffer, tile: 0)
             pip.enqueue(buffer)
+            if !hasPicture { hasPicture = true }
         }
         framesSinceStats += 1
     }

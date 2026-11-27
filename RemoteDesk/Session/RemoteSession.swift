@@ -52,6 +52,7 @@ protocol RemoteSession: AnyObject, Observable {
     var cursor: RemoteCursor? { get }
     var stats: SessionStats { get }
     var isReconnecting: Bool { get }
+    var hasPicture: Bool { get }
     var pip: PiPController { get }
     var audioMuted: Bool { get set }
 
@@ -95,7 +96,7 @@ extension RemoteSession {
 
 enum SessionFactory {
     @MainActor
-    static func make(for host: Host) -> any RemoteSession {
-        RootshellSession(host: host)
+    static func make(for host: Host, previous: (any RemoteSession)? = nil) -> any RemoteSession {
+        RootshellSession(host: host, previous: previous)
     }
 }
