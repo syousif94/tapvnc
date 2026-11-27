@@ -1,37 +1,42 @@
+import CoreGraphics
 import Foundation
 import rootshellVNC
 
-/// Connection mode. Raw values are persisted, so `vnc` keeps its old spelling for saved hosts.
 enum SessionKind: String, Codable, CaseIterable, Identifiable {
-    case highPerformance        // Apple HP: HEVC video + audio over UDP
-    case standard = "vnc"       // Adaptive RFB over TCP (any VNC server, VPNs, tunnels)
-    case fullQuality            // Lossless RFB over TCP
+    case highPerformance  // Apple HP: encrypted RFB 003.889 + HEVC 4:4:4 over SRTP/UDP
+    case vnc              // Standard RFB 3.8 (any VNC server, including macOS Screen Sharing)
     var id: String { rawValue }
-
     var label: String {
         switch self {
         case .highPerformance: "High Performance"
-        case .standard: "Standard"
-        case .fullQuality: "Full Quality"
+        case .vnc: "Standard VNC"
+        }
+    }
+}
+
+/// Logical (point) size of the virtual display the Mac creates for this session.
+enum DisplayMode: String, Codable, CaseIterable, Identifiable {
+    case matchDevice, p1080, p1440x900, p1280x800
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .matchDevice: "Match this device"
+        case .p1080: "1920 × 1080"
+        case .p1440x900: "1440 × 900"
+        case .p1280x800: "1280 × 800"
         }
     }
 
-    var videoQualityMode: VNCConfiguration.VideoQualityMode {
+    func logicalSize(for screen: CGSize) -> (width: Int, height: Int) {
         switch self {
-        case .highPerformance: .adaptive
-        case .standard: .standard
-        case .fullQuality: .fullQuality
-        }
-    }
-
-    var footer: String {
-        switch self {
-        case .highPerformance:
-            "Low-latency HEVC video and audio over UDP. Needs a Mac with Screen Sharing on and a fast network."
-        case .standard:
-            "Compressed RFB over TCP. Works with any VNC server and on VPNs or networks that block UDP."
-        case .fullQuality:
-            "Lossless framebuffer updates over TCP. Sharpest picture, highest bandwidth."
+        case .matchDevice:
+            // Landscape, even dimensions.
+            let w = Int(max(screen.width, screen.height)) & ~1
+            let h = Int(min(screen.width, screen.height)) & ~1
+            return (max(w, 640), max(h, 400))
+        case .p1080: return (1920, 1080)
+        case .p1440x900: return (1440, 900)
+        case .p1280x800: return (1280, 800)
         }
     }
 }
@@ -43,8 +48,8 @@ struct Host: Identifiable, Codable, Hashable {
     var port: Int = 5900
     var username: String = ""
     var kind: SessionKind = .highPerformance
-    /// Ask the Mac for a virtual display shaped like this device instead of mirroring its own screen.
-    var matchDevice: Bool = true
+    var display: DisplayMode = .matchDevice
+    var hidpi: Bool = true
     var audio: Bool = true
     var lastConnected: Date?
     /// Save the password in the Keychain after a successful sign-in. The password itself is never stored here.
@@ -55,11 +60,19 @@ struct Host: Identifiable, Codable, Hashable {
         self.address = address
     }
 
+    /// High Performance asks the Mac for a private virtual display; Standard VNC shows the Mac's own screen.
     var configuration: VNCConfiguration {
         VNCConfiguration(
-            videoQualityMode: kind.videoQualityMode,
-            displaySizingMode: matchDevice ? .matchClient : .remoteDisplay,
-            enableRemoteAudio: audio)
+            videoQualityMode: kind == .highPerformance ? .adaptive : .standard,
+            displaySizingMode: kind == .highPerformance ? .matchClient : .remoteDisplay,
+            enableRemoteAudio: kind == .highPerformance && audio)
+    }
+
+    /// Logical (point) size to request for the virtual display, or nil to keep the Mac's display.
+    func remoteViewSize(for screen: CGSize) -> CGSize? {
+        guard kind == .highPerformance else { return nil }
+        let s = display.logicalSize(for: screen)
+        return CGSize(width: s.width, height: s.height)
     }
 
     func credentials(password: String) -> VNCCredentials {
@@ -68,11 +81,6 @@ struct Host: Identifiable, Codable, Hashable {
             port: UInt16(clamping: port),
             password: password,
             username: username.isEmpty ? nil : username)
-    }
-
-    private enum CodingKeys: String, CodingKey {
-        case id, name, address, port, username, kind, matchDevice, audio, lastConnected, rememberPassword
-        case display   // legacy: a fixed resolution; "matchDevice" meant match this device
     }
 
     // Tolerant decoding so older saved hosts keep loading as fields are added.
@@ -84,27 +92,10 @@ struct Host: Identifiable, Codable, Hashable {
         port = try c.decodeIfPresent(Int.self, forKey: .port) ?? 5900
         username = try c.decodeIfPresent(String.self, forKey: .username) ?? ""
         kind = (try? c.decodeIfPresent(SessionKind.self, forKey: .kind)) ?? .highPerformance
-        if let match = try? c.decodeIfPresent(Bool.self, forKey: .matchDevice) {
-            matchDevice = match
-        } else if let legacy = try? c.decodeIfPresent(String.self, forKey: .display) {
-            matchDevice = legacy == "matchDevice"
-        }
+        display = (try? c.decodeIfPresent(DisplayMode.self, forKey: .display)) ?? .matchDevice
+        hidpi = try c.decodeIfPresent(Bool.self, forKey: .hidpi) ?? true
         audio = try c.decodeIfPresent(Bool.self, forKey: .audio) ?? true
         lastConnected = try c.decodeIfPresent(Date.self, forKey: .lastConnected)
         rememberPassword = try c.decodeIfPresent(Bool.self, forKey: .rememberPassword) ?? true
-    }
-
-    func encode(to encoder: Encoder) throws {
-        var c = encoder.container(keyedBy: CodingKeys.self)
-        try c.encode(id, forKey: .id)
-        try c.encode(name, forKey: .name)
-        try c.encode(address, forKey: .address)
-        try c.encode(port, forKey: .port)
-        try c.encode(username, forKey: .username)
-        try c.encode(kind, forKey: .kind)
-        try c.encode(matchDevice, forKey: .matchDevice)
-        try c.encode(audio, forKey: .audio)
-        try c.encodeIfPresent(lastConnected, forKey: .lastConnected)
-        try c.encode(rememberPassword, forKey: .rememberPassword)
     }
 }

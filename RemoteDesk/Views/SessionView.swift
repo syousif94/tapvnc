@@ -1,26 +1,81 @@
 import SwiftUI
-import rootshellVNC
 
-/// One connection to a saved Mac. The engine, video, audio, input and HUD all come from rootshellVNC.
+enum InputMode: String, CaseIterable, Identifiable {
+    case trackpad, touch
+    var id: String { rawValue }
+    var icon: String { self == .trackpad ? "rectangle.and.hand.point.up.left" : "hand.point.up.left" }
+}
+
 struct SessionView: View {
     let host: Host
     @Environment(\.dismiss) private var dismiss
     @Environment(HostStore.self) private var store
 
-    @State private var session: VNCSession?
-    @State private var clipboard: VNCClipboardSynchronizer?
+    @State private var session: (any RemoteSession)?
     @State private var password = ""
     @State private var needsPassword = false
-    @State private var wasConnected = false
+    @State private var inputMode: InputMode = .trackpad
+    @State private var showKeyboard = false
+    @State private var modifiers: Modifiers = []
+    @State private var showStats = false
+    @State private var controlsExpanded = false
+    /// Full-screen size ignoring the software keyboard, so the picture keeps its scale and slides
+    /// up (instead of shrinking) when the keyboard appears.
+    @State private var layoutSize: CGSize = .zero
 
     private var title: String { host.name.isEmpty ? host.address : host.name }
 
     var body: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
-            if let session {
-                content(session)
+        // The key bar gets its own row above the keyboard, so it shrinks the picture's space
+        // instead of covering part of it.
+        VStack(spacing: 0) {
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay {
+                    // While the controls panel is open, a tap anywhere else closes it (and isn't
+                    // forwarded to the remote machine).
+                    if controlsExpanded {
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .ignoresSafeArea()
+                            .onTapGesture {
+                                withAnimation(.spring(duration: 0.35)) { controlsExpanded = false }
+                            }
+                    }
+                }
+                .overlay(alignment: .bottomTrailing) {
+                    SessionControls(
+                        title: title,
+                        session: session,
+                        inputMode: $inputMode,
+                        showKeyboard: $showKeyboard,
+                        showStats: $showStats,
+                        expanded: $controlsExpanded,
+                        onDisconnect: { session?.disconnect(); dismiss() })
+                        .padding(12)
+                        // Hug the physical screen edge rather than the (wide, on Duo) side insets.
+                        // The view must fill the container so its edges reach the safe area and
+                        // `ignoresSafeArea` can extend it; a small view wouldn't be affected.
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                        .ignoresSafeArea(.container, edges: .horizontal)
+                }
+
+            if showKeyboard, let session, case .connected = session.state {
+                ModifierBar(modifiers: $modifiers, tapKey: { tapKey($0) }) {
+                    if let s = UIPasteboard.general.string { session.sendClipboard(s) }
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .ignoresSafeArea(.container, edges: .horizontal)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
+        }
+        .animation(.spring(duration: 0.3), value: showKeyboard)
+        .background(Color.black.ignoresSafeArea())
+        .background {
+            Color.clear
+                .ignoresSafeArea()
+                .onGeometryChange(for: CGSize.self) { $0.size } action: { layoutSize = $0 }
         }
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
@@ -29,7 +84,11 @@ struct SessionView: View {
             Button("Cancel", role: .cancel) { if session == nil { dismiss() } }
             Button("Connect") { Task { await start() } }
         } message: {
-            Text(host.username.isEmpty ? "VNC password" : "macOS account: \(host.username)")
+            if host.kind == .highPerformance || !host.username.isEmpty {
+                Text("macOS account: \(host.username.isEmpty ? "?" : host.username)")
+            } else {
+                Text("VNC password")
+            }
         }
         .task {
             // Use the saved password if there is one; otherwise ask.
@@ -40,59 +99,86 @@ struct SessionView: View {
                 needsPassword = true
             }
         }
-        .onChange(of: session?.connectionState) { _, state in
-            guard let state else { return }
-            if state.isConnected { wasConnected = true }
-            // The HUD's close button ends the session; leave once it's gone.
-            if wasConnected, state == .disconnected { dismiss() }
-        }
         .onDisappear { session?.disconnect() }
     }
 
     @ViewBuilder
-    private func content(_ session: VNCSession) -> some View {
-        switch session.connectionState {
-        case .connected, .reconnecting:
-            RemoteDesktopView(
-                session: session,
-                isFullScreen: true,
-                clipboardSynchronizer: clipboard)
-                .ignoresSafeArea()
-        case .connecting:
-            ConnectionStatusOverlay(session: session)
-        case .failed(let message):
+    private var content: some View {
+        ZStack {
+            if let session {
+                switch session.state {
+                case .connected:
+                    RemoteCanvas(session: session, inputMode: inputMode, layoutSize: layoutSize)
+                    KeyboardCapture(
+                        showSoftwareKeyboard: showKeyboard,
+                        onKey: { sym, down in session.key(sym, down: down) },
+                        onText: { text in
+                            session.type(text, modifiers: modifiers)
+                            modifiers = []
+                        },
+                        onBackspace: { tapKey(Keysym.backspace) })
+                        .frame(width: 1, height: 1)
+                        .allowsHitTesting(false)
+                default:
+                    // Centre status text across the whole screen, not just the safe area. Applied
+                    // here rather than on the ZStack so `RemoteCanvas` still sees the real insets.
+                    status(session.state)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .ignoresSafeArea(.container, edges: .horizontal)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func status(_ state: SessionState) -> some View {
+        switch state {
+        case .failed(let msg):
             ContentUnavailableView {
                 Label("Couldn't connect", systemImage: "exclamationmark.triangle")
             } description: {
-                Text(message)
+                Text(msg)
             } actions: {
                 Button("Try Again") { needsPassword = true }
                 Button("Close") { dismiss() }
             }
             .foregroundStyle(.white)
-        case .idle, .disconnecting, .disconnected:
-            ProgressView().tint(.white)
+        case .disconnected:
+            ProgressView("Disconnected").tint(.white).foregroundStyle(.white)
+        default:
+            ProgressView(statusText(state)).tint(.white).foregroundStyle(.white)
         }
     }
 
+    /// Key-bar keys honour the latched modifiers, then release them.
+    private func tapKey(_ keysym: UInt32) {
+        guard let session else { return }
+        for m in modifiers.keysyms { session.key(m, down: true) }
+        session.key(keysym, down: true)
+        session.key(keysym, down: false)
+        for m in modifiers.keysyms.reversed() { session.key(m, down: false) }
+        modifiers = []
+    }
+
     private func start() async {
-        session?.disconnect()
-        let s = VNCSession(configuration: host.configuration)
+        let s = SessionFactory.make(for: host)
         session = s
-        clipboard = VNCClipboardSynchronizer(session: s)
-        wasConnected = false
         let pw = password
         password = ""
-        do {
-            try await s.connect(credentials: host.credentials(password: pw))
-        } catch {
-            // The session reports the failure through `connectionState`.
-        }
-        if s.connectionState.isConnected {
+        await s.connect(password: pw)
+        if case .connected = s.state {
             store.markConnected(host.id)
             if host.rememberPassword && !pw.isEmpty {
                 Keychain.setPassword(pw, for: host.id)
             }
+        }
+    }
+
+    private func statusText(_ s: SessionState) -> String {
+        switch s {
+        case .connecting: "Connecting…"
+        case .authenticating: "Signing in and starting the stream…"
+        default: ""
         }
     }
 }

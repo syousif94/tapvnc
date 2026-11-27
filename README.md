@@ -28,4 +28,7 @@ High Performance mode needs an Apple-silicon Mac on a recent macOS and UDP reach
 |---|---|
 | `Models/` | Saved hosts, their rootshellVNC configuration, Keychain |
 | `Networking/` | Bonjour discovery |
-| `Views/` | Host list and editor; `SessionView` hosts rootshellVNC's `RemoteDesktopView` |
+| `Session/` | `RootshellSession`: drives rootshellVNC and feeds frames, cursor and input to the UI |
+| `Render/` | Metal renderer (YCbCr 4:4:4 / 4:2:0 and BGRA) |
+| `Input/` | Keysyms, hardware/software keyboard capture |
+| `Views/` | Host list and editor, session, canvas gestures, controls, key bar |
