@@ -111,6 +111,14 @@ struct SessionControls: View {
                            session.audioMuted ? "speaker.slash" : "speaker.wave.2",
                            isOn: session.audioMuted) { session.audioMuted.toggle() }
                 }
+                if let session, PiPController.isSupported {
+                    action("PiP", session.pip.isActive ? "pip.exit" : "pip.enter",
+                           isOn: session.pip.isActive) {
+                        session.pip.toggle()
+                        setExpanded(false)
+                    }
+                    .disabled(!session.pip.isPossible && !session.pip.isActive)
+                }
                 action("Stats", "speedometer", isOn: showStats) { showStats.toggle() }
             }
 

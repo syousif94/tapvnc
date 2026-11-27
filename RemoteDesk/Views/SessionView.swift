@@ -109,6 +109,13 @@ struct SessionView: View {
                 switch session.state {
                 case .connected:
                     RemoteCanvas(session: session, inputMode: inputMode, layoutSize: layoutSize)
+                        .overlay {
+                            if session.isReconnecting {
+                                ReconnectingOverlay()
+                                    .transition(.opacity)
+                            }
+                        }
+                        .animation(.easeInOut(duration: 0.25), value: session.isReconnecting)
                     KeyboardCapture(
                         showSoftwareKeyboard: showKeyboard,
                         onKey: { sym, down in session.key(sym, down: down) },
@@ -180,5 +187,28 @@ struct SessionView: View {
         case .authenticating: "Signing in and starting the stream…"
         default: ""
         }
+    }
+}
+
+/// Shown over the last picture while the connection recovers: a white spinner on a soft,
+/// radially fading blur. Swallows touches so nothing is sent to a half-open connection.
+private struct ReconnectingOverlay: View {
+    var body: some View {
+        ZStack {
+            Rectangle()
+                .fill(.ultraThinMaterial)
+                .environment(\.colorScheme, .dark)
+                .mask {
+                    RadialGradient(
+                        colors: [.black, .black.opacity(0.85), .clear],
+                        center: .center, startRadius: 0, endRadius: 220)
+                }
+            ProgressView()
+                .controlSize(.large)
+                .tint(.white)
+        }
+        .ignoresSafeArea()
+        .contentShape(Rectangle())
+        .accessibilityLabel("Reconnecting")
     }
 }

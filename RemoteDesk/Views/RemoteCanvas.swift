@@ -34,6 +34,12 @@ struct RemoteCanvas: View {
             let map = { (p: CGPoint) in CGPoint(x: (p.x - offset.width) / scale, y: (p.y - offset.height) / scale) }
 
             ZStack(alignment: .topLeading) {
+                // Picture in Picture's source layer, under the Metal view, where the picture is.
+                PiPLayerView(pip: session.pip)
+                    .frame(width: drawn.width, height: drawn.height)
+                    .offset(x: offset.width, y: offset.height)
+                    .allowsHitTesting(false)
+
                 MetalFrameView(store: session.frameStore, canvasRect: canvasRect)
 
                 cursorView(scale: scale)

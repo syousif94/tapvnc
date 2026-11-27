@@ -25,6 +25,7 @@
 		B7C5D85D3A7180C2FE96163B /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = CBEE9C074C22A1448550F6DD /* Shaders.metal */; };
 		C56EA76CA7A4A07EA04CB698 /* remotedesk.icon in Resources */ = {isa = PBXBuildFile; fileRef = 76B55E58C361236C6EE00A0F /* remotedesk.icon */; };
 		C6FFFEFC86D67E6EC6997EB3 /* RemoteSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 172070C51F9E4EC0A4950D26 /* RemoteSession.swift */; };
+		DD6A3FFB8E462161D836C762 /* PiPController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2076DB845F04D227AE4D6497 /* PiPController.swift */; };
 		E17B0DF70E30918554CA194E /* HostStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 847EAAA63F965C7BF4FCB7E8 /* HostStore.swift */; };
 		FA26A982B1F738B271B53A58 /* rootshellVNC in Frameworks */ = {isa = PBXBuildFile; productRef = E1FA10AF875FE45A565F5DFC /* rootshellVNC */; };
 /* End PBXBuildFile section */
@@ -34,6 +35,7 @@
 		0BD1B15386B696F44604D8B8 /* ModifierBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModifierBar.swift; sourceTree = "<group>"; };
 		172070C51F9E4EC0A4950D26 /* RemoteSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteSession.swift; sourceTree = "<group>"; };
 		1F8446DBC94BF54869DDA0A6 /* FrameStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameStore.swift; sourceTree = "<group>"; };
+		2076DB845F04D227AE4D6497 /* PiPController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PiPController.swift; sourceTree = "<group>"; };
 		357C16C1045D7779B0D18F94 /* RootshellSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootshellSession.swift; sourceTree = "<group>"; };
 		42C826A614D82FE436648A12 /* RemoteDeskApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteDeskApp.swift; sourceTree = "<group>"; };
 		4B621580D2F0AC56412FAC85 /* RemoteDesk.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = RemoteDesk.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -100,6 +102,7 @@
 			isa = PBXGroup;
 			children = (
 				056C52F3C38EE0E4AF354E97 /* MetalFrameView.swift */,
+				2076DB845F04D227AE4D6497 /* PiPController.swift */,
 				CBEE9C074C22A1448550F6DD /* Shaders.metal */,
 			);
 			path = Render;
@@ -247,6 +250,7 @@
 				9B87E7D183CC264FE1DC7816 /* Keysyms.swift in Sources */,
 				1FAF95A067FC0D9811DBA599 /* MetalFrameView.swift in Sources */,
 				A7333B083B76BD8921CA84E1 /* ModifierBar.swift in Sources */,
+				DD6A3FFB8E462161D836C762 /* PiPController.swift in Sources */,
 				5215F00005A176E48975C3C7 /* RemoteCanvas.swift in Sources */,
 				4402650832A633FB0A05B46F /* RemoteDeskApp.swift in Sources */,
 				C6FFFEFC86D67E6EC6997EB3 /* RemoteSession.swift in Sources */,

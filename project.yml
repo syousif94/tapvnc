@@ -40,6 +40,9 @@ targets:
         NSLocalNetworkUsageDescription: TapVNC connects to Macs with Screen Sharing on your network.
         NSBonjourServices:
           - _rfb._tcp
+        # Keeps the session running while the Mac's screen is in Picture in Picture.
+        UIBackgroundModes:
+          - audio
     settings:
       base:
         ASSETCATALOG_COMPILER_APPICON_NAME: remotedesk

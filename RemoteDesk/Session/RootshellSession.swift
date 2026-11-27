@@ -29,6 +29,9 @@ final class RootshellSession: RemoteSession {
     private(set) var cursorPosition: CGPoint = .zero
     private(set) var cursor: RemoteCursor?
     private(set) var stats = SessionStats()
+    /// The engine lost the connection and is retrying, or is restarting the stream.
+    private(set) var isReconnecting = false
+    let pip = PiPController()
     var audioMuted = false {
         didSet {
             guard audioMuted != oldValue else { return }
@@ -47,11 +50,25 @@ final class RootshellSession: RemoteSession {
     @ObservationIgnored private var pump: FramePump?
     @ObservationIgnored private var observing = false
     @ObservationIgnored private var statsTask: Task<Void, Never>?
+    @ObservationIgnored private var hasConnected = false
+    @ObservationIgnored private var lockObservers: [NSObjectProtocol] = []
 
     init(host: Host) {
         self.host = host
         vnc = VNCSession(configuration: host.configuration)
         vnc.onServerClipboardText = { text in UIPasteboard.general.string = text }
+        // Layer commits while the device is locked get the process killed; decoding carries on.
+        let center = NotificationCenter.default
+        lockObservers = [
+            center.addObserver(forName: UIApplication.protectedDataWillBecomeUnavailableNotification,
+                               object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.vnc.suspendsDisplayPresentation = true }
+            },
+            center.addObserver(forName: UIApplication.protectedDataDidBecomeAvailableNotification,
+                               object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.vnc.reconcileDisplayPresentation() }
+            },
+        ]
     }
 
     func connect(password: String) async {
@@ -69,6 +86,9 @@ final class RootshellSession: RemoteSession {
     }
 
     func disconnect() {
+        lockObservers.forEach(NotificationCenter.default.removeObserver)
+        lockObservers = []
+        pip.stop()
         pump?.stop()
         pump = nil
         statsTask?.cancel()
@@ -171,11 +191,21 @@ final class RootshellSession: RemoteSession {
         }
 
         switch vnc.connectionState {
+        case .reconnecting: isReconnecting = true
+        // A restart (mute, refresh) can pass through `.connecting`; keep the picture up for it.
+        case .connecting: isReconnecting = hasConnected
+        default: isReconnecting = false
+        }
+
+        switch vnc.connectionState {
+        case .connecting where hasConnected:
+            break
         case .idle, .connecting:
             if state != .disconnected { state = .authenticating }
         case .connected, .reconnecting:
             if canvasSize != .zero {
                 state = .connected(width: Int(canvasSize.width), height: Int(canvasSize.height))
+                hasConnected = true
                 startPump()
             } else {
                 state = .authenticating
@@ -206,10 +236,12 @@ final class RootshellSession: RemoteSession {
             guard let buffer = surfaces.first?.pixelBuffer, buffer !== lastBuffer else { return }
             lastBuffer = buffer
             frameStore.publish(buffer, tile: 0)
+            pip.enqueue(buffer)
         case .image(let image):
             guard image !== lastImage, let buffer = converter.buffer(from: image) else { return }
             lastImage = image
             frameStore.publish(buffer, tile: 0)
+            pip.enqueue(buffer)
         }
         framesSinceStats += 1
     }
@@ -244,10 +276,13 @@ final class RootshellSession: RemoteSession {
     }
 }
 
-/// A display-synced callback on the main thread.
+/// A display-synced callback on the main thread. Display links don't fire in the background,
+/// so a 30 Hz timer takes over there to keep Picture in Picture moving.
 @MainActor
 private final class FramePump: NSObject {
     private var link: CADisplayLink?
+    private var timer: Timer?
+    private var observers: [NSObjectProtocol] = []
     private let tick: @MainActor () -> Void
 
     init(tick: @escaping @MainActor () -> Void) {
@@ -257,13 +292,41 @@ private final class FramePump: NSObject {
         link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 120, preferred: 120)
         link.add(to: .main, forMode: .common)
         self.link = link
+
+        let center = NotificationCenter.default
+        observers = [
+            center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.startTimer() }
+            },
+            center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.stopTimer() }
+            },
+        ]
+        if UIApplication.shared.applicationState == .background { startTimer() }
     }
 
     @objc private func step() { tick() }
 
+    private func startTimer() {
+        guard timer == nil else { return }
+        let t = Timer(timeInterval: 1.0 / 30, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.tick() }
+        }
+        RunLoop.main.add(t, forMode: .common)
+        timer = t
+    }
+
+    private func stopTimer() {
+        timer?.invalidate()
+        timer = nil
+    }
+
     func stop() {
         link?.invalidate()
         link = nil
+        stopTimer()
+        observers.forEach(NotificationCenter.default.removeObserver)
+        observers = []
     }
 }
 

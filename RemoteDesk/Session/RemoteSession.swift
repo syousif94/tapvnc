@@ -51,6 +51,8 @@ protocol RemoteSession: AnyObject, Observable {
     var cursorPosition: CGPoint { get }
     var cursor: RemoteCursor? { get }
     var stats: SessionStats { get }
+    var isReconnecting: Bool { get }
+    var pip: PiPController { get }
     var audioMuted: Bool { get set }
 
     func connect(password: String) async
