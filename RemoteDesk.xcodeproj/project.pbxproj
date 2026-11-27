@@ -12,15 +12,18 @@
 		2BEAB3BD85F5A85913ED8C57 /* SessionControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81A534291DE29EC94F642886 /* SessionControls.swift */; };
 		2F79655E6AA0D3DBA6388AD9 /* FileTransferViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56AD90DC0404C856DDA002A0 /* FileTransferViews.swift */; };
 		2FB6FF4B0579B490FF6C8DC0 /* SessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAF1ABE0D9C496232234758B /* SessionView.swift */; };
+		3A68A41882FB4F494B6B6A37 /* ConnectionRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57CFB6DA1BD752DBE8E8C367 /* ConnectionRouter.swift */; };
 		4402650832A633FB0A05B46F /* RemoteDeskApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42C826A614D82FE436648A12 /* RemoteDeskApp.swift */; };
 		5131B0650546B9255FFBACA9 /* Host.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97613FF0A7F920D702BACAF5 /* Host.swift */; };
 		5215F00005A176E48975C3C7 /* RemoteCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = E37A3DDEB4E44FB45BC7E714 /* RemoteCanvas.swift */; };
+		57AA1C37407F3A8E5458A8F7 /* CertificateTrust.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69308A42A37FCBFC37EC1D57 /* CertificateTrust.swift */; };
 		5F9D8EA10A2DCD146102116E /* KeyboardCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED30B253D7601BB7FC00116B /* KeyboardCapture.swift */; };
 		63B60E7E714F648383311F06 /* HostListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B82E3C419D72EC07B018D23E /* HostListView.swift */; };
 		8021F872A082DB35852E5DD9 /* FrameStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F8446DBC94BF54869DDA0A6 /* FrameStore.swift */; };
 		9B87E7D183CC264FE1DC7816 /* Keysyms.swift in Sources */ = {isa = PBXBuildFile; fileRef = A33A01246A5BA2A866857ED1 /* Keysyms.swift */; };
 		A624D047E8E9B9FA0DAFDAD1 /* RootshellSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 357C16C1045D7779B0D18F94 /* RootshellSession.swift */; };
 		A7333B083B76BD8921CA84E1 /* ModifierBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BD1B15386B696F44604D8B8 /* ModifierBar.swift */; };
+		B36A53489A45EE6139F7FF8D /* Thumbnails.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF528872B8B4B0FC49F02BE /* Thumbnails.swift */; };
 		B47B11586C1CD4FD79B9E25F /* HostEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BF80A7A503580E39ED2C520 /* HostEditorView.swift */; };
 		B65F2D55BB25B99012C887B4 /* BonjourDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F5F9E1471F1AFFA7816494B /* BonjourDiscovery.swift */; };
 		B7C5D85D3A7180C2FE96163B /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = CBEE9C074C22A1448550F6DD /* Shaders.metal */; };
@@ -44,7 +47,10 @@
 		4B621580D2F0AC56412FAC85 /* RemoteDesk.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = RemoteDesk.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4DDDD0C8B836D3113B106C0A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		56AD90DC0404C856DDA002A0 /* FileTransferViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileTransferViews.swift; sourceTree = "<group>"; };
+		57CFB6DA1BD752DBE8E8C367 /* ConnectionRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionRouter.swift; sourceTree = "<group>"; };
 		5F5F9E1471F1AFFA7816494B /* BonjourDiscovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BonjourDiscovery.swift; sourceTree = "<group>"; };
+		69308A42A37FCBFC37EC1D57 /* CertificateTrust.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CertificateTrust.swift; sourceTree = "<group>"; };
+		6BF528872B8B4B0FC49F02BE /* Thumbnails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Thumbnails.swift; sourceTree = "<group>"; };
 		76B55E58C361236C6EE00A0F /* remotedesk.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = remotedesk.icon; sourceTree = "<group>"; };
 		81A534291DE29EC94F642886 /* SessionControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionControls.swift; sourceTree = "<group>"; };
 		847EAAA63F965C7BF4FCB7E8 /* HostStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostStore.swift; sourceTree = "<group>"; };
@@ -96,9 +102,11 @@
 		62A4F55014F0A3C48342D5D6 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				69308A42A37FCBFC37EC1D57 /* CertificateTrust.swift */,
 				97613FF0A7F920D702BACAF5 /* Host.swift */,
 				847EAAA63F965C7BF4FCB7E8 /* HostStore.swift */,
 				F5390B024B1D096A4DABE5B2 /* Keychain.swift */,
+				6BF528872B8B4B0FC49F02BE /* Thumbnails.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -126,6 +134,7 @@
 			isa = PBXGroup;
 			children = (
 				5F5F9E1471F1AFFA7816494B /* BonjourDiscovery.swift */,
+				57CFB6DA1BD752DBE8E8C367 /* ConnectionRouter.swift */,
 			);
 			path = Networking;
 			sourceTree = "<group>";
@@ -246,6 +255,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				B65F2D55BB25B99012C887B4 /* BonjourDiscovery.swift in Sources */,
+				57AA1C37407F3A8E5458A8F7 /* CertificateTrust.swift in Sources */,
+				3A68A41882FB4F494B6B6A37 /* ConnectionRouter.swift in Sources */,
 				F5C60D54F750F9079F2A076A /* Dictation.swift in Sources */,
 				2F79655E6AA0D3DBA6388AD9 /* FileTransferViews.swift in Sources */,
 				8021F872A082DB35852E5DD9 /* FrameStore.swift in Sources */,
@@ -266,6 +277,7 @@
 				2BEAB3BD85F5A85913ED8C57 /* SessionControls.swift in Sources */,
 				2FB6FF4B0579B490FF6C8DC0 /* SessionView.swift in Sources */,
 				B7C5D85D3A7180C2FE96163B /* Shaders.metal in Sources */,
+				B36A53489A45EE6139F7FF8D /* Thumbnails.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

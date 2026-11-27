@@ -74,18 +74,14 @@ protocol RemoteSession: AnyObject, Observable {
     func sendClipboard(_ text: String)
     /// Uploads files to the Finder folder or desktop under the pointer.
     func upload(_ urls: [URL])
+    /// ⌘Space on a Mac, Super on Linux.
+    func spotlight()
+    func saveThumbnail()
+    var endpoint: Endpoint { get }
     func refreshVideo()
 }
 
 extension RemoteSession {
-    /// ⌘Space: Spotlight on the Mac.
-    func spotlight() {
-        key(Keysym.superL, down: true)
-        key(Keysym.space, down: true)
-        key(Keysym.space, down: false)
-        key(Keysym.superL, down: false)
-    }
-
     func click(_ button: MouseButton) {
         press(button)
         release(button)
@@ -109,7 +105,8 @@ extension RemoteSession {
 
 enum SessionFactory {
     @MainActor
-    static func make(for host: Host, previous: (any RemoteSession)? = nil) -> any RemoteSession {
-        RootshellSession(host: host, previous: previous)
+    static func make(for host: Host, endpoint: Endpoint, trust: CertificateTrust,
+                     previous: (any RemoteSession)? = nil) -> any RemoteSession {
+        RootshellSession(host: host, endpoint: endpoint, trust: trust, previous: previous)
     }
 }

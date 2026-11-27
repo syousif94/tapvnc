@@ -1,6 +1,6 @@
 # TapVNC
 
-An iPhone/iPad client for macOS Screen Sharing and any VNC server. The VNC engine is
+An iPhone/iPad client for macOS Screen Sharing, Linux desktops, and any VNC server. The VNC engine is
 [rootshellVNC](https://github.com/kitknox/rootshell-vnc) (MIT): RFB 3.3–3.8 plus Apple's extensions,
 High Performance HEVC video and audio over UDP, Standard and Full Quality modes over TCP, Apple
 SRP/ARD authentication, clipboard, file transfer, and touch/trackpad/keyboard input.
@@ -16,6 +16,18 @@ open RemoteDesk.xcodeproj
 ```
 
 Requires iOS 18 or later.
+
+## Local and Tailscale
+
+Give a computer a local address (or add it from Nearby, which remembers its Bonjour name) and,
+optionally, a Tailscale address. TapVNC connects over the local network when the computer is on it
+and over Tailscale otherwise, and switches when the network changes or the connection stalls.
+
+## Linux
+
+Choose **Linux** as the type. Any VNC server works (TigerVNC, x11vnc, wayvnc, GNOME or KDE remote
+desktop). VeNCrypt/TLS servers with self-signed certificates are trusted on first use. ⌘ is sent as
+Control by default, so Mac shortcuts work.
 
 ## Mac setup
 

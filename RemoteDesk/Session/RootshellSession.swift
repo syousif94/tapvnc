@@ -56,9 +56,13 @@ final class RootshellSession: RemoteSession {
     @ObservationIgnored private var hasConnected = false
     @ObservationIgnored private var lockObservers: [NSObjectProtocol] = []
 
+    /// Which network this connection uses.
+    let endpoint: Endpoint
+
     /// `previous` hands over the last picture, cursor and pointer position from an earlier attempt.
-    init(host: Host, previous: (any RemoteSession)? = nil) {
+    init(host: Host, endpoint: Endpoint, trust: CertificateTrust, previous: (any RemoteSession)? = nil) {
         self.host = host
+        self.endpoint = endpoint
         frameStore = previous?.frameStore ?? FrameStore()
         if let previous, previous.hasPicture {
             hasPicture = true
@@ -66,7 +70,9 @@ final class RootshellSession: RemoteSession {
             cursor = previous.cursor
             cursorPosition = previous.cursorPosition
         }
-        vnc = VNCSession(configuration: host.configuration)
+        var config = host.configuration
+        config.certificateValidationHandler = trust.handler()
+        vnc = VNCSession(configuration: config)
         vnc.onServerClipboardText = { text in UIPasteboard.general.string = text }
         // Layer commits while the device is locked get the process killed; decoding carries on.
         let center = NotificationCenter.default
@@ -89,7 +95,7 @@ final class RootshellSession: RemoteSession {
         }
         observe()
         do {
-            try await vnc.connect(credentials: host.credentials(password: password))
+            try await vnc.connect(credentials: host.credentials(password: password, address: endpoint.address))
         } catch {
             if case .failed = state {} else { state = .failed(error.localizedDescription) }
         }
@@ -97,6 +103,7 @@ final class RootshellSession: RemoteSession {
     }
 
     func disconnect() {
+        saveThumbnail()
         lockObservers.forEach(NotificationCenter.default.removeObserver)
         lockObservers = []
         pip.stop()
@@ -143,6 +150,29 @@ final class RootshellSession: RemoteSession {
 
     func sendClipboard(_ text: String) { vnc.sendClipboardText(text) }
 
+    /// ⌘Space (Spotlight) on a Mac; a tap of Super (Activities / app launcher) on Linux.
+    func spotlight() {
+        if host.kind == .linux {
+            vnc.sendKeyEvent(downFlag: true, key: Keysym.superL)
+            vnc.sendKeyEvent(downFlag: false, key: Keysym.superL)
+        } else {
+            key(Keysym.superL, down: true)
+            key(Keysym.space, down: true)
+            key(Keysym.space, down: false)
+            key(Keysym.superL, down: false)
+        }
+    }
+
+    /// Saves the current picture as this host's thumbnail in the list.
+    func saveThumbnail() {
+        guard let buffer = lastPublished else { return }
+        Thumbnails.shared.save(buffer, for: host.id)
+        lastThumbnail = .now
+    }
+    @ObservationIgnored private var lastPublished: CVPixelBuffer?
+    @ObservationIgnored private var lastThumbnail: Date?
+    @ObservationIgnored private var firstFrameAt: Date?
+
     var fileTransfers: VNCFileTransferController { vnc.fileTransfers }
 
     func upload(_ urls: [URL]) {
@@ -171,6 +201,14 @@ final class RootshellSession: RemoteSession {
     /// TapVNC sends X11 modifiers (Super = Command, Alt = Option). Apple servers expect
     /// Alt = Command and Meta = Option.
     private func mapModifier(_ keysym: UInt32) -> UInt32 {
+        if host.kind == .linux {
+            guard host.commandAsControl else { return keysym }
+            switch keysym {
+            case Keysym.superL: return Keysym.ctrlL
+            case Keysym.superR: return Keysym.ctrlR
+            default: return keysym
+            }
+        }
         guard vnc.serverUsesAppleModifierConvention else { return keysym }
         switch keysym {
         case Keysym.superL: return Keysym.altL
@@ -263,15 +301,27 @@ final class RootshellSession: RemoteSession {
             lastBuffer = buffer
             frameStore.publish(buffer, tile: 0)
             pip.enqueue(buffer)
-            if !hasPicture { hasPicture = true }
+            published(buffer)
         case .image(let image):
             guard image !== lastImage, let buffer = converter.buffer(from: image) else { return }
             lastImage = image
             frameStore.publish(buffer, tile: 0)
             pip.enqueue(buffer)
-            if !hasPicture { hasPicture = true }
+            published(buffer)
         }
         framesSinceStats += 1
+    }
+
+    private func published(_ buffer: CVPixelBuffer) {
+        if !hasPicture { hasPicture = true }
+        lastPublished = buffer
+        let now = Date.now
+        if firstFrameAt == nil { firstFrameAt = now }
+        // A thumbnail shortly after connecting (once the screen has settled), then every minute.
+        if let first = firstFrameAt, now.timeIntervalSince(first) > 2,
+           lastThumbnail.map({ now.timeIntervalSince($0) > 60 }) ?? true {
+            saveThumbnail()
+        }
     }
 
     private func pollStats() async {

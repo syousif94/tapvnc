@@ -12,6 +12,7 @@ struct SessionView: View {
     let host: Host
     @Environment(\.dismiss) private var dismiss
     @Environment(HostStore.self) private var store
+    @Environment(BonjourDiscovery.self) private var discovery
 
     @State private var session: (any RemoteSession)?
     @State private var password = ""
@@ -24,6 +25,11 @@ struct SessionView: View {
     @State private var dictation = Dictation()
     @State private var pickingUpload = false
     @State private var showDownloads = false
+    @State private var router = ConnectionRouter()
+    @State private var trust = CertificateTrust()
+    /// Held in memory only, so the session can move between local and Tailscale on its own.
+    @State private var activePassword: String?
+    @State private var switchingRoute = false
     /// Full-screen size ignoring the software keyboard, so the picture keeps its scale and slides
     /// up (instead of shrinking) when the keyboard appears.
     @State private var layoutSize: CGSize = .zero
@@ -66,6 +72,8 @@ struct SessionView: View {
                 .overlay(alignment: .bottomTrailing) {
                     SessionControls(
                         title: title,
+                        route: session?.endpoint.route.rawValue,
+                        isLinux: host.kind == .linux,
                         session: session,
                         inputMode: $inputMode,
                         showKeyboard: $showKeyboard,
@@ -117,10 +125,38 @@ struct SessionView: View {
             Button("Connect") { Task { await start() } }
         } message: {
             if host.kind == .highPerformance || !host.username.isEmpty {
-                Text("macOS account: \(host.username.isEmpty ? "?" : host.username)")
+                Text("\(host.kind == .linux ? "Account" : "macOS account"): \(host.username.isEmpty ? "?" : host.username)")
             } else {
                 Text("VNC password")
             }
+        }
+        .alert(trust.question?.changed == true ? "Certificate Changed" : "Trust This Computer?",
+               isPresented: Binding(get: { trust.question != nil }, set: { if !$0 { trust.answer(false) } })) {
+            Button("Cancel", role: .cancel) { trust.answer(false) }
+            Button(trust.question?.changed == true ? "Trust New Certificate" : "Trust") { trust.answer(true) }
+        } message: {
+            if let q = trust.question {
+                Text((q.changed
+                      ? "The certificate for \(q.host) is different from the one you trusted before. Only continue if you expected this.\n\n"
+                      : "\(q.host) uses a certificate this device can't verify.\n\n")
+                     + "SHA-256: \(q.fingerprint)")
+            }
+        }
+        // Network changed (Wi-Fi joined or lost): move to the better route if there is one.
+        .onAppear {
+            router.onNetworkChange = {
+                Task {
+                    try? await Task.sleep(for: .seconds(1.5))   // let Bonjour catch up
+                    await reconsiderRoute()
+                }
+            }
+        }
+        // Stuck reconnecting: try the other route.
+        .task(id: session?.isReconnecting == true) {
+            guard session?.isReconnecting == true else { return }
+            try? await Task.sleep(for: .seconds(4))
+            guard !Task.isCancelled, session?.isReconnecting == true else { return }
+            await reconsiderRoute()
         }
         .task {
             // Use the saved password if there is one; otherwise ask.
@@ -250,20 +286,74 @@ struct SessionView: View {
         modifiers = []
     }
 
+    /// The saved host as it is now (a trusted certificate or address may have been saved meanwhile).
+    private var currentHost: Host { store.hosts.first { $0.id == host.id } ?? host }
+
     private func start() async {
-        let previous = session
-        previous?.disconnect()
-        let s = SessionFactory.make(for: host, previous: previous)
-        session = s
         let pw = password
         password = ""
+        activePassword = pw
+        let (best, all) = await router.best(for: currentHost, discovery: discovery)
+        // Best route first, then the rest, so an unreachable local address falls back to Tailscale.
+        let order = (best.map { [$0] } ?? []) + all.filter { $0 != best }
+        for (i, endpoint) in order.enumerated() {
+            let s = await connect(to: endpoint, password: pw)
+            guard case .failed(let message) = s.state, i < order.count - 1,
+                  !Self.isSignInFailure(message) else { break }
+        }
+        if order.isEmpty { session = nil; needsPassword = false; dismiss() }
+    }
+
+    @discardableResult
+    private func connect(to endpoint: Endpoint, password pw: String) async -> any RemoteSession {
+        let previous = session
+        previous?.disconnect()
+        trust.trusted = currentHost.trustedCertificate
+        let id = host.id
+        trust.onTrust = { [store] fp in store.update(id) { $0.trustedCertificate = fp } }
+        let s = SessionFactory.make(for: currentHost, endpoint: endpoint, trust: trust, previous: previous)
+        session = s
         await s.connect(password: pw)
         if case .connected = s.state {
-            store.markConnected(host.id)
+            remember(endpoint)
             if host.rememberPassword && !pw.isEmpty {
                 Keychain.setPassword(pw, for: host.id)
             }
         }
+        return s
+    }
+
+    /// Re-picks the route; switches when the current one is struggling, or when local becomes
+    /// available while on Tailscale. The last picture stays up while it moves.
+    private func reconsiderRoute() async {
+        guard !switchingRoute, let pw = activePassword, let current = session else { return }
+        switchingRoute = true
+        defer { switchingRoute = false }
+        let healthy = !current.isReconnecting && { if case .connected = current.state { true } else { false } }()
+        let (best, _) = await router.best(for: currentHost, discovery: discovery)
+        guard let best, best.address != current.endpoint.address else { return }
+        let upgrade = best.route == .local && current.endpoint.route == .tailscale
+        guard !healthy || upgrade else { return }
+        let s = await connect(to: best, password: pw)
+        // A failed upgrade shouldn't cost a working connection: go back to where we were.
+        if upgrade, case .failed = s.state {
+            await connect(to: current.endpoint, password: pw)
+        }
+    }
+
+    /// Saves what was learned: when it connected, and the Bonjour name for finding it next time.
+    private func remember(_ endpoint: Endpoint) {
+        let service = endpoint.route == .local ? ConnectionRouter.service(for: currentHost, in: discovery) : nil
+        store.update(host.id) { h in
+            h.lastConnected = .now
+            if let service, h.bonjourName == nil { h.bonjourName = service.id }
+        }
+    }
+
+    /// A wrong password won't be fixed by trying another route.
+    private static func isSignInFailure(_ message: String) -> Bool {
+        let m = message.lowercased()
+        return ["auth", "password", "credential", "denied", "rejected", "certificate"].contains { m.contains($0) }
     }
 
     private func statusText(_ s: SessionState) -> String {

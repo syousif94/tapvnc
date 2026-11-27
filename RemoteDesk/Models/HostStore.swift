@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 
+@MainActor
 @Observable
 final class HostStore {
     private(set) var hosts: [Host] = []
@@ -19,8 +20,17 @@ final class HostStore {
     }
 
     func delete(at offsets: IndexSet) {
-        for i in offsets { Keychain.deletePassword(for: hosts[i].id) }
+        for i in offsets {
+            Keychain.deletePassword(for: hosts[i].id)
+            Thumbnails.shared.delete(hosts[i].id)
+        }
         hosts.remove(atOffsets: offsets)
+        save()
+    }
+
+    func update(_ id: Host.ID, _ change: (inout Host) -> Void) {
+        guard let i = hosts.firstIndex(where: { $0.id == id }) else { return }
+        change(&hosts[i])
         save()
     }
 

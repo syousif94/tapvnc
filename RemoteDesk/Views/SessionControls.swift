@@ -5,6 +5,9 @@ import rootshellVNC
 /// that morphs the whole group into a panel of session actions. Special keys live in `ModifierBar`.
 struct SessionControls: View {
     let title: String
+    /// "Local" or "Tailscale".
+    var route: String?
+    var isLinux = false
     let session: (any RemoteSession)?
     @Binding var inputMode: InputMode
     @Binding var showKeyboard: Bool
@@ -75,7 +78,17 @@ struct SessionControls: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.headline).lineLimit(1)
+                    HStack(spacing: 6) {
+                        Text(title).font(.headline).lineLimit(1)
+                        if let route {
+                            Label(route, systemImage: route == "Tailscale" ? "point.3.filled.connected.trianglepath.dotted" : "wifi")
+                                .font(.caption2.weight(.semibold))
+                                .padding(.horizontal, 6).padding(.vertical, 2)
+                                .background(.quaternary, in: Capsule())
+                                .lineLimit(1)
+                                .fixedSize()
+                        }
+                    }
                     if showStats, let s = session?.stats {
                         Text(String(format: "%.0f fps · %.1f Mb/s %@", s.framesPerSecond, s.megabitsPerSecond, s.pixelFormat))
                             .font(.caption.monospacedDigit())
@@ -106,7 +119,7 @@ struct SessionControls: View {
                         inputMode = inputMode == .trackpad ? .touch : .trackpad
                     }
                     row("Dictate", "mic") { close(then: onDictate) }
-                    row("Spotlight", "magnifyingglass", detail: "⌘Space") {
+                    row(isLinux ? "Activities" : "Spotlight", "magnifyingglass", detail: isLinux ? "Super" : "⌘Space") {
                         session?.spotlight()
                         setExpanded(false)
                     }
