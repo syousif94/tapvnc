@@ -1,4 +1,6 @@
 import SwiftUI
+import UniformTypeIdentifiers
+import rootshellVNC
 
 enum InputMode: String, CaseIterable, Identifiable {
     case trackpad, touch
@@ -19,6 +21,9 @@ struct SessionView: View {
     @State private var modifiers: Modifiers = []
     @State private var showStats = false
     @State private var controlsExpanded = false
+    @State private var dictation = Dictation()
+    @State private var pickingUpload = false
+    @State private var showDownloads = false
     /// Full-screen size ignoring the software keyboard, so the picture keeps its scale and slides
     /// up (instead of shrinking) when the keyboard appears.
     @State private var layoutSize: CGSize = .zero
@@ -43,6 +48,21 @@ struct SessionView: View {
                             }
                     }
                 }
+                .overlay(alignment: .top) {
+                    VStack(spacing: 8) {
+                        if dictation.isActive {
+                            DictationBar(dictation: dictation) { text in
+                                if !text.isEmpty { session?.type(text, modifiers: []) }
+                            }
+                        }
+                        if let session, session.fileTransfers.transfers.contains(where: \.isActive) {
+                            TransfersPill(transfers: session.fileTransfers) { showDownloads = true }
+                        }
+                    }
+                    .padding(.top, 12)
+                    .padding(.horizontal, 12)
+                    .animation(.spring(duration: 0.3), value: dictation.isActive)
+                }
                 .overlay(alignment: .bottomTrailing) {
                     SessionControls(
                         title: title,
@@ -51,6 +71,9 @@ struct SessionView: View {
                         showKeyboard: $showKeyboard,
                         showStats: $showStats,
                         expanded: $controlsExpanded,
+                        onDictate: { dictation.start() },
+                        onUpload: { pickingUpload = true },
+                        onDownloads: { showDownloads = true },
                         onDisconnect: { session?.disconnect(); dismiss() })
                         .padding(12)
                         // Hug the physical screen edge rather than the (wide, on Duo) side insets.
@@ -61,7 +84,8 @@ struct SessionView: View {
                 }
 
             if showKeyboard, let session, case .connected = session.state {
-                ModifierBar(modifiers: $modifiers, tapKey: { tapKey($0) }) {
+                ModifierBar(modifiers: $modifiers, tapKey: { tapKey($0) },
+                            onSpotlight: { session.spotlight() }) {
                     if let s = UIPasteboard.general.string { session.sendClipboard(s) }
                 }
                 .padding(.horizontal, 12)
@@ -79,6 +103,14 @@ struct SessionView: View {
         }
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
+        .fileImporter(isPresented: $pickingUpload, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
+            guard case .success(let urls) = result, let session else { return }
+            session.upload(Self.stageForUpload(urls))
+        }
+        .sheet(isPresented: $showDownloads) {
+            if let session { DownloadsView(transfers: session.fileTransfers) }
+        }
+        .onDisappear { dictation.cancel() }
         .alert("Sign in to \(title)", isPresented: $needsPassword) {
             SecureField("Password", text: $password)
             Button("Cancel", role: .cancel) { if session == nil { dismiss() } }
@@ -192,6 +224,19 @@ struct SessionView: View {
             }
         default:
             ReconnectingOverlay()
+        }
+    }
+
+    /// Copies picked files out of their security scope so the upload can read them later.
+    private static func stageForUpload(_ urls: [URL]) -> [URL] {
+        let folder = FileManager.default.temporaryDirectory
+            .appending(path: "Uploads/\(UUID().uuidString)", directoryHint: .isDirectory)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return urls.compactMap { url in
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            let copy = folder.appending(path: url.lastPathComponent)
+            return (try? FileManager.default.copyItem(at: url, to: copy)) != nil ? copy : nil
         }
     }
 

@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import rootshellVNC
 
 enum SessionState: Equatable {
     case idle
@@ -53,6 +54,8 @@ protocol RemoteSession: AnyObject, Observable {
     var stats: SessionStats { get }
     var isReconnecting: Bool { get }
     var hasPicture: Bool { get }
+    /// Drag-and-drop file transfer with a Mac, and the transfers in progress.
+    var fileTransfers: VNCFileTransferController { get }
     var pip: PiPController { get }
     var audioMuted: Bool { get set }
 
@@ -69,10 +72,20 @@ protocol RemoteSession: AnyObject, Observable {
     func key(_ keysym: UInt32, down: Bool)
     func type(_ text: String, modifiers: Modifiers)
     func sendClipboard(_ text: String)
+    /// Uploads files to the Finder folder or desktop under the pointer.
+    func upload(_ urls: [URL])
     func refreshVideo()
 }
 
 extension RemoteSession {
+    /// ⌘Space: Spotlight on the Mac.
+    func spotlight() {
+        key(Keysym.superL, down: true)
+        key(Keysym.space, down: true)
+        key(Keysym.space, down: false)
+        key(Keysym.superL, down: false)
+    }
+
     func click(_ button: MouseButton) {
         press(button)
         release(button)

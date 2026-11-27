@@ -42,6 +42,16 @@ struct RemoteCanvas: View {
 
                 MetalFrameView(store: session.frameStore, canvasRect: canvasRect)
 
+                // Mac files dragged and released here are downloaded to this device.
+                if session.fileTransfers.showsDragOutTarget {
+                    let t = RootshellSession.downloadTarget(in: remote)
+                    DownloadTarget(isOver: session.fileTransfers.remoteDragOverTarget)
+                        .frame(width: t.width * scale, height: t.height * scale)
+                        .offset(x: offset.width + t.minX * scale, y: offset.height + t.minY * scale)
+                        .allowsHitTesting(false)
+                        .transition(.opacity)
+                }
+
                 cursorView(scale: scale)
                     .offset(x: offset.width, y: offset.height)
                     .allowsHitTesting(false)

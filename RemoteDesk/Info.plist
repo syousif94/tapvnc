@@ -26,6 +26,10 @@
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>TapVNC connects to Macs with Screen Sharing on your network.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>TapVNC listens while you dictate so it can type what you say on your Mac.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>TapVNC turns your dictation into text to type on your Mac.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

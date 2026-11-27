@@ -5,6 +5,7 @@ import SwiftUI
 struct ModifierBar: View {
     @Binding var modifiers: Modifiers
     var tapKey: (UInt32) -> Void
+    var onSpotlight: () -> Void
     var onPaste: () -> Void
 
     var body: some View {
@@ -12,6 +13,8 @@ struct ModifierBar: View {
             HStack(spacing: 2) {
                 key("esc") { tapKey(Keysym.escape) }
                 key("tab") { tapKey(Keysym.tab) }
+                key("⌘␣", action: onSpotlight)
+                    .accessibilityLabel("Spotlight")
                 separator
                 toggle("⌃", .control)
                 toggle("⌥", .option)

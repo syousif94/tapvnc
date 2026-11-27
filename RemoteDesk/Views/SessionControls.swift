@@ -1,4 +1,5 @@
 import SwiftUI
+import rootshellVNC
 
 /// A glass button group pinned to the bottom-trailing corner: a keyboard toggle, and a menu button
 /// that morphs the whole group into a panel of session actions. Special keys live in `ModifierBar`.
@@ -10,6 +11,9 @@ struct SessionControls: View {
     @Binding var showStats: Bool
     /// Owned by the parent so it can collapse the panel when a tap lands outside it.
     @Binding var expanded: Bool
+    var onDictate: () -> Void
+    var onUpload: () -> Void
+    var onDownloads: () -> Void
     var onDisconnect: () -> Void
 
     @AppStorage("cursorScale") private var cursorScale: Double = 1
@@ -68,7 +72,7 @@ struct SessionControls: View {
     }
 
     private var panel: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.headline).lineLimit(1)
@@ -80,15 +84,6 @@ struct SessionControls: View {
                     }
                 }
                 Spacer(minLength: 8)
-                Button(role: .destructive, action: onDisconnect) {
-                    Label("Disconnect", systemImage: "power")
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
-                .tint(.red)
-                // Keep the button at its natural size; a long title truncates instead.
-                .fixedSize()
-
                 Button {
                     setExpanded(false)
                 } label: {
@@ -100,52 +95,113 @@ struct SessionControls: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Hide Controls")
             }
+            .padding(.horizontal, 16)
+            .padding(.top, 14)
+            .padding(.bottom, 8)
 
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: 8)], spacing: 8) {
-                action(inputMode.rawValue.capitalized, inputMode.icon, isOn: false) {
-                    inputMode = inputMode == .trackpad ? .touch : .trackpad
-                }
-                if let session {
-                    action("Refresh", "arrow.clockwise", isOn: false) { session.refreshVideo() }
-                    action(session.audioMuted ? "Unmute" : "Mute",
-                           session.audioMuted ? "speaker.slash" : "speaker.wave.2",
-                           isOn: session.audioMuted) { session.audioMuted.toggle() }
-                }
-                if let session, PiPController.isSupported {
-                    action("PiP", session.pip.isActive ? "pip.exit" : "pip.enter",
-                           isOn: session.pip.isActive) {
-                        session.pip.toggle()
+            ScrollView {
+                VStack(spacing: 0) {
+                    row(inputMode == .trackpad ? "Trackpad" : "Touch", inputMode.icon,
+                        detail: "Input") {
+                        inputMode = inputMode == .trackpad ? .touch : .trackpad
+                    }
+                    row("Dictate", "mic") { close(then: onDictate) }
+                    row("Spotlight", "magnifyingglass", detail: "⌘Space") {
+                        session?.spotlight()
                         setExpanded(false)
                     }
-                    .disabled(!session.pip.isPossible && !session.pip.isActive)
-                }
-                action("Stats", "speedometer", isOn: showStats) { showStats.toggle() }
-            }
+                    divider
+                    row("Upload Files…", "square.and.arrow.up") { close(then: onUpload) }
+                        .disabled(session?.fileTransfers.canUpload != true)
+                    row("Downloads", "square.and.arrow.down",
+                        detail: activeTransfers > 0 ? "\(activeTransfers) active" : nil) { close(then: onDownloads) }
+                    divider
+                    if let session {
+                        if PiPController.isSupported {
+                            row(session.pip.isActive ? "Exit Picture in Picture" : "Picture in Picture",
+                                session.pip.isActive ? "pip.exit" : "pip.enter") {
+                                session.pip.toggle()
+                                setExpanded(false)
+                            }
+                            .disabled(!session.pip.isPossible && !session.pip.isActive)
+                        }
+                        row(session.audioMuted ? "Unmute" : "Mute",
+                            session.audioMuted ? "speaker.slash" : "speaker.wave.2") { session.audioMuted.toggle() }
+                        row("Refresh", "arrow.clockwise") { session.refreshVideo() }
+                    }
+                    row("Stats", "speedometer", checked: showStats) { showStats.toggle() }
+                    divider
 
-            HStack(spacing: 10) {
-                Image(systemName: "cursorarrow").font(.caption)
-                Slider(value: $cursorScale, in: 0.5...3, step: 0.25)
-                Image(systemName: "cursorarrow").font(.title3)
+                    HStack(spacing: 12) {
+                        Image(systemName: "cursorarrow").font(.caption).frame(width: 24)
+                        Slider(value: $cursorScale, in: 0.5...3, step: 0.25)
+                        Image(systemName: "cursorarrow").font(.title3)
+                    }
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("Cursor Size")
+
+                    divider
+                    row("Disconnect", "power", role: .destructive, action: onDisconnect)
+                }
+                .padding(.bottom, 6)
             }
-            .foregroundStyle(.secondary)
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("Cursor Size")
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .padding(16)
-        .frame(maxWidth: 340)
+        .frame(width: 300)
+        .frame(maxHeight: 560)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func action(_ title: String, _ systemImage: String, isOn: Bool,
-                        perform: @escaping () -> Void) -> some View {
-        Button(action: perform) {
-            VStack(spacing: 4) {
-                Image(systemName: systemImage).font(.title3).frame(height: 24)
-                Text(title).font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
+    private var activeTransfers: Int {
+        session?.fileTransfers.transfers.filter(\.isActive).count ?? 0
+    }
+
+    private var divider: some View {
+        Divider().padding(.leading, 52).padding(.vertical, 4)
+    }
+
+    private func close(then action: @escaping () -> Void) {
+        setExpanded(false)
+        action()
+    }
+
+    /// A menu-style row: icon, title, optional trailing detail or checkmark.
+    private func row(_ title: String, _ systemImage: String, detail: String? = nil, checked: Bool = false,
+                     role: ButtonRole? = nil, action: @escaping () -> Void) -> some View {
+        Button(role: role, action: action) {
+            HStack(spacing: 12) {
+                Image(systemName: systemImage)
+                    .font(.body.weight(.medium))
+                    .frame(width: 24)
+                Text(title)
+                Spacer(minLength: 8)
+                if let detail {
+                    Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                }
+                if checked {
+                    Image(systemName: "checkmark").font(.subheadline.weight(.semibold))
+                }
             }
-            .frame(maxWidth: .infinity, minHeight: 52)
+            .foregroundStyle(role == .destructive ? Color.red : .primary)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.bordered)
-        .tint(isOn ? .accentColor : .secondary)
+        .buttonStyle(MenuRowStyle())
+    }
+}
+
+/// A faint full-width highlight while pressed, like a system menu row.
+private struct MenuRowStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(isEnabled ? 1 : 0.4)
+            .background(configuration.isPressed ? Color.primary.opacity(0.1) : .clear)
     }
 }
 

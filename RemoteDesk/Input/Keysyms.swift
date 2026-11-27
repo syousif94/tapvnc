@@ -2,6 +2,7 @@ import UIKit
 
 /// X11 keysyms (RFB KeyEvent). On the Mac: Super = ⌘, Alt = ⌥.
 enum Keysym {
+    static let space: UInt32 = 0x0020
     static let backspace: UInt32 = 0xFF08
     static let tab: UInt32 = 0xFF09
     static let returnKey: UInt32 = 0xFF0D

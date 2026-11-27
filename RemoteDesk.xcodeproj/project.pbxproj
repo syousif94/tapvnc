@@ -10,6 +10,7 @@
 		0B40EDF4708A480CE46AB8A3 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5390B024B1D096A4DABE5B2 /* Keychain.swift */; };
 		1FAF95A067FC0D9811DBA599 /* MetalFrameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 056C52F3C38EE0E4AF354E97 /* MetalFrameView.swift */; };
 		2BEAB3BD85F5A85913ED8C57 /* SessionControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81A534291DE29EC94F642886 /* SessionControls.swift */; };
+		2F79655E6AA0D3DBA6388AD9 /* FileTransferViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56AD90DC0404C856DDA002A0 /* FileTransferViews.swift */; };
 		2FB6FF4B0579B490FF6C8DC0 /* SessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAF1ABE0D9C496232234758B /* SessionView.swift */; };
 		4402650832A633FB0A05B46F /* RemoteDeskApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42C826A614D82FE436648A12 /* RemoteDeskApp.swift */; };
 		5131B0650546B9255FFBACA9 /* Host.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97613FF0A7F920D702BACAF5 /* Host.swift */; };
@@ -27,11 +28,13 @@
 		C6FFFEFC86D67E6EC6997EB3 /* RemoteSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 172070C51F9E4EC0A4950D26 /* RemoteSession.swift */; };
 		DD6A3FFB8E462161D836C762 /* PiPController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2076DB845F04D227AE4D6497 /* PiPController.swift */; };
 		E17B0DF70E30918554CA194E /* HostStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 847EAAA63F965C7BF4FCB7E8 /* HostStore.swift */; };
+		F5C60D54F750F9079F2A076A /* Dictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B17EA1111449D555B9835C3 /* Dictation.swift */; };
 		FA26A982B1F738B271B53A58 /* rootshellVNC in Frameworks */ = {isa = PBXBuildFile; productRef = E1FA10AF875FE45A565F5DFC /* rootshellVNC */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		056C52F3C38EE0E4AF354E97 /* MetalFrameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalFrameView.swift; sourceTree = "<group>"; };
+		0B17EA1111449D555B9835C3 /* Dictation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dictation.swift; sourceTree = "<group>"; };
 		0BD1B15386B696F44604D8B8 /* ModifierBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModifierBar.swift; sourceTree = "<group>"; };
 		172070C51F9E4EC0A4950D26 /* RemoteSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteSession.swift; sourceTree = "<group>"; };
 		1F8446DBC94BF54869DDA0A6 /* FrameStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameStore.swift; sourceTree = "<group>"; };
@@ -40,6 +43,7 @@
 		42C826A614D82FE436648A12 /* RemoteDeskApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteDeskApp.swift; sourceTree = "<group>"; };
 		4B621580D2F0AC56412FAC85 /* RemoteDesk.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = RemoteDesk.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4DDDD0C8B836D3113B106C0A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		56AD90DC0404C856DDA002A0 /* FileTransferViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileTransferViews.swift; sourceTree = "<group>"; };
 		5F5F9E1471F1AFFA7816494B /* BonjourDiscovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BonjourDiscovery.swift; sourceTree = "<group>"; };
 		76B55E58C361236C6EE00A0F /* remotedesk.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = remotedesk.icon; sourceTree = "<group>"; };
 		81A534291DE29EC94F642886 /* SessionControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionControls.swift; sourceTree = "<group>"; };
@@ -70,6 +74,7 @@
 		1508826F0E0B37B0EC2E179A /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				56AD90DC0404C856DDA002A0 /* FileTransferViews.swift */,
 				9BF80A7A503580E39ED2C520 /* HostEditorView.swift */,
 				B82E3C419D72EC07B018D23E /* HostListView.swift */,
 				0BD1B15386B696F44604D8B8 /* ModifierBar.swift */,
@@ -153,6 +158,7 @@
 		E3BDEDAABA17CB81CEA28CEA /* Input */ = {
 			isa = PBXGroup;
 			children = (
+				0B17EA1111449D555B9835C3 /* Dictation.swift */,
 				ED30B253D7601BB7FC00116B /* KeyboardCapture.swift */,
 				A33A01246A5BA2A866857ED1 /* Keysyms.swift */,
 			);
@@ -211,7 +217,7 @@
 			mainGroup = 265F2CEC2E78AC7D796CA935;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				2DFD4C1348BA45E0295877BD /* XCRemoteSwiftPackageReference "rootshell-vnc" */,
+				05DAE5D6E26FC142FA07D492 /* XCRemoteSwiftPackageReference "rootshell-vnc" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = DCE6B8A6D9AF4A5E36D628FA /* Products */;
@@ -240,6 +246,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				B65F2D55BB25B99012C887B4 /* BonjourDiscovery.swift in Sources */,
+				F5C60D54F750F9079F2A076A /* Dictation.swift in Sources */,
+				2F79655E6AA0D3DBA6388AD9 /* FileTransferViews.swift in Sources */,
 				8021F872A082DB35852E5DD9 /* FrameStore.swift in Sources */,
 				5131B0650546B9255FFBACA9 /* Host.swift in Sources */,
 				B47B11586C1CD4FD79B9E25F /* HostEditorView.swift in Sources */,
@@ -445,12 +453,12 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		2DFD4C1348BA45E0295877BD /* XCRemoteSwiftPackageReference "rootshell-vnc" */ = {
+		05DAE5D6E26FC142FA07D492 /* XCRemoteSwiftPackageReference "rootshell-vnc" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/kitknox/rootshell-vnc";
+			repositoryURL = "https://github.com/syousif94/rootshell-vnc";
 			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 0.1.52;
+				branch = main;
+				kind = branch;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -458,7 +466,7 @@
 /* Begin XCSwiftPackageProductDependency section */
 		E1FA10AF875FE45A565F5DFC /* rootshellVNC */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 2DFD4C1348BA45E0295877BD /* XCRemoteSwiftPackageReference "rootshell-vnc" */;
+			package = 05DAE5D6E26FC142FA07D492 /* XCRemoteSwiftPackageReference "rootshell-vnc" */;
 			productName = rootshellVNC;
 		};
 /* End XCSwiftPackageProductDependency section */

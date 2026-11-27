@@ -143,6 +143,19 @@ final class RootshellSession: RemoteSession {
 
     func sendClipboard(_ text: String) { vnc.sendClipboardText(text) }
 
+    var fileTransfers: VNCFileTransferController { vnc.fileTransfers }
+
+    func upload(_ urls: [URL]) {
+        let x = UInt16(clamping: Int(cursorPosition.x.rounded()))
+        let y = UInt16(clamping: Int(cursorPosition.y.rounded()))
+        Task { await vnc.fileTransfers.dropFiles(urls, x: x, y: y) }
+    }
+
+    /// Where Mac files are dropped to download them: a band across the top middle of the screen.
+    static func downloadTarget(in canvas: CGSize) -> CGRect {
+        CGRect(x: canvas.width * 0.3, y: 0, width: canvas.width * 0.4, height: max(80, canvas.height * 0.12))
+    }
+
     func refreshVideo() { _ = vnc.reconnect(with: vnc.configuration) }
 
     private enum Wheel {
@@ -193,6 +206,7 @@ final class RootshellSession: RemoteSession {
             let first = canvasSize == .zero
             canvasSize = CGSize(width: w, height: h)
             frameStore.setCanvas(canvasSize)
+            vnc.fileTransfers.dragOutTarget = Self.downloadTarget(in: canvasSize)
             if first { cursorPosition = CGPoint(x: w / 2, y: h / 2) }
         }
         if let c = vnc.remoteCursor.map({
@@ -230,6 +244,7 @@ final class RootshellSession: RemoteSession {
 
     private func startPump() {
         guard pump == nil else { return }
+        vnc.fileTransfers.dragOutTarget = Self.downloadTarget(in: canvasSize)
         pump = FramePump { [weak self] in self?.pullFrame() }
         statsTask = Task { [weak self] in await self?.pollStats() }
     }

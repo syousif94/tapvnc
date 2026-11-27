@@ -50,6 +50,19 @@ struct KeyboardCapture: UIViewRepresentable {
             if isFirstResponder { reloadInputViews() }
         }
 
+        /// iPadOS keeps ⌘Space for its own Spotlight. Claim it so it goes to the Mac. ⌘ itself is
+        /// already down on the Mac from `pressesBegan`, so only Space is sent here.
+        override var keyCommands: [UIKeyCommand]? {
+            let spotlight = UIKeyCommand(input: " ", modifierFlags: .command, action: #selector(commandSpace))
+            spotlight.wantsPriorityOverSystemBehavior = true
+            return [spotlight]
+        }
+
+        @objc private func commandSpace() {
+            onKey?(Keysym.space, true)
+            onKey?(Keysym.space, false)
+        }
+
         // UIKeyInput (software keyboard). Hardware presses are handled below and not forwarded here.
         var hasText: Bool { true }
         func insertText(_ text: String) { onText?(text) }

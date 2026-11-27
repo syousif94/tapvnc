@@ -5,9 +5,10 @@ options:
   deploymentTarget:
     iOS: "18.0"
 packages:
+  # Fork of kitknox/rootshell-vnc with a public API for uploading from a file picker.
   rootshell-vnc:
-    url: https://github.com/kitknox/rootshell-vnc
-    from: 0.1.52
+    url: https://github.com/syousif94/rootshell-vnc
+    branch: main
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -37,6 +38,8 @@ targets:
           - UIInterfaceOrientationLandscapeRight
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationPortraitUpsideDown
+        NSMicrophoneUsageDescription: TapVNC listens while you dictate so it can type what you say on your Mac.
+        NSSpeechRecognitionUsageDescription: TapVNC turns your dictation into text to type on your Mac.
         NSLocalNetworkUsageDescription: TapVNC connects to Macs with Screen Sharing on your network.
         NSBonjourServices:
           - _rfb._tcp
