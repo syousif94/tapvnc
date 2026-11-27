@@ -7,98 +7,29 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		06A26F250F83C99773D75CDA /* Handshake.swift in Sources */ = {isa = PBXBuildFile; fileRef = 326294CD178D3BD658C8AFC9 /* Handshake.swift */; };
 		0B40EDF4708A480CE46AB8A3 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5390B024B1D096A4DABE5B2 /* Keychain.swift */; };
-		17322C56230F3A9E6AE36AC8 /* ProtocolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EB92E23DDAF10BB5AACE737 /* ProtocolTests.swift */; };
-		17BFF68E187AA4A16F4FF951 /* VNCSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 356F7E5273737E51C6D48729 /* VNCSession.swift */; };
-		1FAF95A067FC0D9811DBA599 /* MetalFrameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 056C52F3C38EE0E4AF354E97 /* MetalFrameView.swift */; };
-		24421AB46CF93A1AECA1F191 /* VideoReceiver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 440C1082FFFADD12EC58FF67 /* VideoReceiver.swift */; };
-		2BEAB3BD85F5A85913ED8C57 /* SessionControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81A534291DE29EC94F642886 /* SessionControls.swift */; };
 		2FB6FF4B0579B490FF6C8DC0 /* SessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAF1ABE0D9C496232234758B /* SessionView.swift */; };
 		4402650832A633FB0A05B46F /* RemoteDeskApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42C826A614D82FE436648A12 /* RemoteDeskApp.swift */; };
-		46CE7009EE3C7F1EE8BCC6C8 /* AudioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9ED1E1B3B03DBC2EFC7CA03 /* AudioPlayer.swift */; };
 		5131B0650546B9255FFBACA9 /* Host.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97613FF0A7F920D702BACAF5 /* Host.swift */; };
-		5215F00005A176E48975C3C7 /* RemoteCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = E37A3DDEB4E44FB45BC7E714 /* RemoteCanvas.swift */; };
-		5F9D8EA10A2DCD146102116E /* KeyboardCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED30B253D7601BB7FC00116B /* KeyboardCapture.swift */; };
 		63B60E7E714F648383311F06 /* HostListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B82E3C419D72EC07B018D23E /* HostListView.swift */; };
-		6B99FADBD0533D592DCB6861 /* VNCEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = D31C7DE5C98E19B7FCBD6F77 /* VNCEngine.swift */; };
-		719DC1BFBC905D76B971E96E /* SRP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EF5DEA8AF80000EA8D0A4AC /* SRP.swift */; };
-		76E4EF3477EA717FA81F6BEA /* RTP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C2ADDDAFC38C5EA66F3AB4F /* RTP.swift */; };
-		8021F872A082DB35852E5DD9 /* FrameStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F8446DBC94BF54869DDA0A6 /* FrameStore.swift */; };
-		84B5CA49E2B749CE7ACBCFF8 /* HEVCDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = E22230B49A8E6014492104AD /* HEVCDecoder.swift */; };
-		8FA3A69954AF621ED910A39C /* Messages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 970CCA1592E216AE88BC3D20 /* Messages.swift */; };
-		99E2A2147845E7533545E777 /* RecordLayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E30949C58C19162B3922F0 /* RecordLayer.swift */; };
-		9A8EAEA79A86FF88F24C055B /* ReferenceVectors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71500EDE16465CAEA7C24265 /* ReferenceVectors.swift */; };
-		9B87E7D183CC264FE1DC7816 /* Keysyms.swift in Sources */ = {isa = PBXBuildFile; fileRef = A33A01246A5BA2A866857ED1 /* Keysyms.swift */; };
-		9E604676EB541F201C9A9AC5 /* SRTP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1788E4A639BA83988CE3C5DD /* SRTP.swift */; };
-		A3EDD691DEF8ED2EE085CFD0 /* HPEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8751E2900AAF5DC35B98D0A /* HPEngine.swift */; };
-		A7333B083B76BD8921CA84E1 /* ModifierBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BD1B15386B696F44604D8B8 /* ModifierBar.swift */; };
 		B47B11586C1CD4FD79B9E25F /* HostEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BF80A7A503580E39ED2C520 /* HostEditorView.swift */; };
 		B65F2D55BB25B99012C887B4 /* BonjourDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F5F9E1471F1AFFA7816494B /* BonjourDiscovery.swift */; };
-		B7C5D85D3A7180C2FE96163B /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = CBEE9C074C22A1448550F6DD /* Shaders.metal */; };
-		BEA9362D5A9025DBDEA76786 /* Sockets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01CA17AE68EFE604D4106B77 /* Sockets.swift */; };
 		C56EA76CA7A4A07EA04CB698 /* remotedesk.icon in Resources */ = {isa = PBXBuildFile; fileRef = 76B55E58C361236C6EE00A0F /* remotedesk.icon */; };
-		C6FFFEFC86D67E6EC6997EB3 /* RemoteSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 172070C51F9E4EC0A4950D26 /* RemoteSession.swift */; };
-		D41E5FB72968057AC4D027DE /* Zlib.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81B14C2741FF426CBBD03086 /* Zlib.swift */; };
-		D4AC4A317908787A3179A40D /* Bytes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C922B80C49E0B2124C92F70 /* Bytes.swift */; };
-		D5AC11E0DA456A89E3D15278 /* HPSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBADD7F407536165F8D104AE /* HPSession.swift */; };
-		D77478959C7F80F3B8FFD0DB /* Crypto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 967ED350EBD58BE558FD7F99 /* Crypto.swift */; };
 		E17B0DF70E30918554CA194E /* HostStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 847EAAA63F965C7BF4FCB7E8 /* HostStore.swift */; };
-		FA26A982B1F738B271B53A58 /* BigInt in Frameworks */ = {isa = PBXBuildFile; productRef = 7951789C2B640833F95F8BE9 /* BigInt */; };
-		FAE1C0BD9017BD028957A4C5 /* MediaOffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BE82FC8F021818732202688 /* MediaOffer.swift */; };
+		FA26A982B1F738B271B53A58 /* rootshellVNC in Frameworks */ = {isa = PBXBuildFile; productRef = E1FA10AF875FE45A565F5DFC /* rootshellVNC */; };
 /* End PBXBuildFile section */
 
-/* Begin PBXContainerItemProxy section */
-		D231AB7CAC75285223BDB72A /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = A3D09C773D1730E0896AA7E3 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 86AFB969464D68A52E1FB8B2;
-			remoteInfo = RemoteDesk;
-		};
-/* End PBXContainerItemProxy section */
-
 /* Begin PBXFileReference section */
-		01CA17AE68EFE604D4106B77 /* Sockets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sockets.swift; sourceTree = "<group>"; };
-		056C52F3C38EE0E4AF354E97 /* MetalFrameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalFrameView.swift; sourceTree = "<group>"; };
-		0BD1B15386B696F44604D8B8 /* ModifierBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModifierBar.swift; sourceTree = "<group>"; };
-		0EB92E23DDAF10BB5AACE737 /* ProtocolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtocolTests.swift; sourceTree = "<group>"; };
-		172070C51F9E4EC0A4950D26 /* RemoteSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteSession.swift; sourceTree = "<group>"; };
-		1788E4A639BA83988CE3C5DD /* SRTP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SRTP.swift; sourceTree = "<group>"; };
-		1F8446DBC94BF54869DDA0A6 /* FrameStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameStore.swift; sourceTree = "<group>"; };
-		2EF5DEA8AF80000EA8D0A4AC /* SRP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SRP.swift; sourceTree = "<group>"; };
-		326294CD178D3BD658C8AFC9 /* Handshake.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Handshake.swift; sourceTree = "<group>"; };
-		356F7E5273737E51C6D48729 /* VNCSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VNCSession.swift; sourceTree = "<group>"; };
 		42C826A614D82FE436648A12 /* RemoteDeskApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteDeskApp.swift; sourceTree = "<group>"; };
-		440C1082FFFADD12EC58FF67 /* VideoReceiver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoReceiver.swift; sourceTree = "<group>"; };
-		45D39807CB22C07B74CABA52 /* RemoteDeskTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = RemoteDeskTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		4B621580D2F0AC56412FAC85 /* TapVNC.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TapVNC.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4B621580D2F0AC56412FAC85 /* RemoteDesk.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = RemoteDesk.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4DDDD0C8B836D3113B106C0A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		5F5F9E1471F1AFFA7816494B /* BonjourDiscovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BonjourDiscovery.swift; sourceTree = "<group>"; };
-		71500EDE16465CAEA7C24265 /* ReferenceVectors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReferenceVectors.swift; sourceTree = "<group>"; };
 		76B55E58C361236C6EE00A0F /* remotedesk.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = remotedesk.icon; sourceTree = "<group>"; };
-		7BE82FC8F021818732202688 /* MediaOffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaOffer.swift; sourceTree = "<group>"; };
-		81A534291DE29EC94F642886 /* SessionControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionControls.swift; sourceTree = "<group>"; };
-		81B14C2741FF426CBBD03086 /* Zlib.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Zlib.swift; sourceTree = "<group>"; };
 		847EAAA63F965C7BF4FCB7E8 /* HostStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostStore.swift; sourceTree = "<group>"; };
-		8C922B80C49E0B2124C92F70 /* Bytes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bytes.swift; sourceTree = "<group>"; };
-		967ED350EBD58BE558FD7F99 /* Crypto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Crypto.swift; sourceTree = "<group>"; };
-		970CCA1592E216AE88BC3D20 /* Messages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Messages.swift; sourceTree = "<group>"; };
 		97613FF0A7F920D702BACAF5 /* Host.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Host.swift; sourceTree = "<group>"; };
 		9BF80A7A503580E39ED2C520 /* HostEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostEditorView.swift; sourceTree = "<group>"; };
-		9C2ADDDAFC38C5EA66F3AB4F /* RTP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RTP.swift; sourceTree = "<group>"; };
-		A33A01246A5BA2A866857ED1 /* Keysyms.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keysyms.swift; sourceTree = "<group>"; };
-		A6E30949C58C19162B3922F0 /* RecordLayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordLayer.swift; sourceTree = "<group>"; };
 		AAF1ABE0D9C496232234758B /* SessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionView.swift; sourceTree = "<group>"; };
 		B82E3C419D72EC07B018D23E /* HostListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostListView.swift; sourceTree = "<group>"; };
-		B9ED1E1B3B03DBC2EFC7CA03 /* AudioPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlayer.swift; sourceTree = "<group>"; };
-		C8751E2900AAF5DC35B98D0A /* HPEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HPEngine.swift; sourceTree = "<group>"; };
-		CBEE9C074C22A1448550F6DD /* Shaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Shaders.metal; sourceTree = "<group>"; };
-		D31C7DE5C98E19B7FCBD6F77 /* VNCEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VNCEngine.swift; sourceTree = "<group>"; };
-		DBADD7F407536165F8D104AE /* HPSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HPSession.swift; sourceTree = "<group>"; };
-		E22230B49A8E6014492104AD /* HEVCDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HEVCDecoder.swift; sourceTree = "<group>"; };
-		E37A3DDEB4E44FB45BC7E714 /* RemoteCanvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteCanvas.swift; sourceTree = "<group>"; };
-		ED30B253D7601BB7FC00116B /* KeyboardCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardCapture.swift; sourceTree = "<group>"; };
 		F5390B024B1D096A4DABE5B2 /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -107,7 +38,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FA26A982B1F738B271B53A58 /* BigInt in Frameworks */,
+				FA26A982B1F738B271B53A58 /* rootshellVNC in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -119,9 +50,6 @@
 			children = (
 				9BF80A7A503580E39ED2C520 /* HostEditorView.swift */,
 				B82E3C419D72EC07B018D23E /* HostListView.swift */,
-				0BD1B15386B696F44604D8B8 /* ModifierBar.swift */,
-				E37A3DDEB4E44FB45BC7E714 /* RemoteCanvas.swift */,
-				81A534291DE29EC94F642886 /* SessionControls.swift */,
 				AAF1ABE0D9C496232234758B /* SessionView.swift */,
 			);
 			path = Views;
@@ -131,24 +59,8 @@
 			isa = PBXGroup;
 			children = (
 				B1274857B9DED50946E8CBCB /* RemoteDesk */,
-				E8CB9B341BF02F0AFB088A6C /* RemoteDeskTests */,
 				DCE6B8A6D9AF4A5E36D628FA /* Products */,
 			);
-			sourceTree = "<group>";
-		};
-		265F4E64D5D8772CC3843AC2 /* Protocol */ = {
-			isa = PBXGroup;
-			children = (
-				8C922B80C49E0B2124C92F70 /* Bytes.swift */,
-				967ED350EBD58BE558FD7F99 /* Crypto.swift */,
-				326294CD178D3BD658C8AFC9 /* Handshake.swift */,
-				7BE82FC8F021818732202688 /* MediaOffer.swift */,
-				970CCA1592E216AE88BC3D20 /* Messages.swift */,
-				A6E30949C58C19162B3922F0 /* RecordLayer.swift */,
-				2EF5DEA8AF80000EA8D0A4AC /* SRP.swift */,
-				81B14C2741FF426CBBD03086 /* Zlib.swift */,
-			);
-			path = Protocol;
 			sourceTree = "<group>";
 		};
 		62A4F55014F0A3C48342D5D6 /* Models */ = {
@@ -161,32 +73,10 @@
 			path = Models;
 			sourceTree = "<group>";
 		};
-		7C62C667448DB8C83E07F5D0 /* Render */ = {
-			isa = PBXGroup;
-			children = (
-				056C52F3C38EE0E4AF354E97 /* MetalFrameView.swift */,
-				CBEE9C074C22A1448550F6DD /* Shaders.metal */,
-			);
-			path = Render;
-			sourceTree = "<group>";
-		};
-		948445A5A37519C726BE5E24 /* Session */ = {
-			isa = PBXGroup;
-			children = (
-				C8751E2900AAF5DC35B98D0A /* HPEngine.swift */,
-				DBADD7F407536165F8D104AE /* HPSession.swift */,
-				172070C51F9E4EC0A4950D26 /* RemoteSession.swift */,
-				D31C7DE5C98E19B7FCBD6F77 /* VNCEngine.swift */,
-				356F7E5273737E51C6D48729 /* VNCSession.swift */,
-			);
-			path = Session;
-			sourceTree = "<group>";
-		};
 		995F0B4D5B19AC4D62DFE729 /* Networking */ = {
 			isa = PBXGroup;
 			children = (
 				5F5F9E1471F1AFFA7816494B /* BonjourDiscovery.swift */,
-				01CA17AE68EFE604D4106B77 /* Sockets.swift */,
 			);
 			path = Networking;
 			sourceTree = "<group>";
@@ -197,13 +87,8 @@
 				4DDDD0C8B836D3113B106C0A /* Info.plist */,
 				76B55E58C361236C6EE00A0F /* remotedesk.icon */,
 				42C826A614D82FE436648A12 /* RemoteDeskApp.swift */,
-				E3BDEDAABA17CB81CEA28CEA /* Input */,
-				F794539AB2616CDAC53DBABA /* Media */,
 				62A4F55014F0A3C48342D5D6 /* Models */,
 				995F0B4D5B19AC4D62DFE729 /* Networking */,
-				265F4E64D5D8772CC3843AC2 /* Protocol */,
-				7C62C667448DB8C83E07F5D0 /* Render */,
-				948445A5A37519C726BE5E24 /* Session */,
 				1508826F0E0B37B0EC2E179A /* Views */,
 			);
 			path = RemoteDesk;
@@ -212,64 +97,14 @@
 		DCE6B8A6D9AF4A5E36D628FA /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				4B621580D2F0AC56412FAC85 /* TapVNC.app */,
-				45D39807CB22C07B74CABA52 /* RemoteDeskTests.xctest */,
+				4B621580D2F0AC56412FAC85 /* RemoteDesk.app */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		E3BDEDAABA17CB81CEA28CEA /* Input */ = {
-			isa = PBXGroup;
-			children = (
-				ED30B253D7601BB7FC00116B /* KeyboardCapture.swift */,
-				A33A01246A5BA2A866857ED1 /* Keysyms.swift */,
-			);
-			path = Input;
-			sourceTree = "<group>";
-		};
-		E8CB9B341BF02F0AFB088A6C /* RemoteDeskTests */ = {
-			isa = PBXGroup;
-			children = (
-				0EB92E23DDAF10BB5AACE737 /* ProtocolTests.swift */,
-				71500EDE16465CAEA7C24265 /* ReferenceVectors.swift */,
-			);
-			path = RemoteDeskTests;
-			sourceTree = "<group>";
-		};
-		F794539AB2616CDAC53DBABA /* Media */ = {
-			isa = PBXGroup;
-			children = (
-				B9ED1E1B3B03DBC2EFC7CA03 /* AudioPlayer.swift */,
-				1F8446DBC94BF54869DDA0A6 /* FrameStore.swift */,
-				E22230B49A8E6014492104AD /* HEVCDecoder.swift */,
-				9C2ADDDAFC38C5EA66F3AB4F /* RTP.swift */,
-				1788E4A639BA83988CE3C5DD /* SRTP.swift */,
-				440C1082FFFADD12EC58FF67 /* VideoReceiver.swift */,
-			);
-			path = Media;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		28B8505CFC3047E1664BF800 /* RemoteDeskTests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 0F17C2A90ACB31277021AFB6 /* Build configuration list for PBXNativeTarget "RemoteDeskTests" */;
-			buildPhases = (
-				1D16C6310112AFC22622A93B /* Sources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				C68575B6C0AE409C19A2871C /* PBXTargetDependency */,
-			);
-			name = RemoteDeskTests;
-			packageProductDependencies = (
-			);
-			productName = RemoteDeskTests;
-			productReference = 45D39807CB22C07B74CABA52 /* RemoteDeskTests.xctest */;
-			productType = "com.apple.product-type.bundle.unit-test";
-		};
 		86AFB969464D68A52E1FB8B2 /* RemoteDesk */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = E375D99350C15F80A06B65F9 /* Build configuration list for PBXNativeTarget "RemoteDesk" */;
@@ -284,10 +119,10 @@
 			);
 			name = RemoteDesk;
 			packageProductDependencies = (
-				7951789C2B640833F95F8BE9 /* BigInt */,
+				E1FA10AF875FE45A565F5DFC /* rootshellVNC */,
 			);
 			productName = RemoteDesk;
-			productReference = 4B621580D2F0AC56412FAC85 /* TapVNC.app */;
+			productReference = 4B621580D2F0AC56412FAC85 /* RemoteDesk.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -297,7 +132,9 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
 			};
 			buildConfigurationList = 525F6A9F30C5A90BB9F9CE88 /* Build configuration list for PBXProject "RemoteDesk" */;
 			developmentRegion = en;
@@ -309,7 +146,7 @@
 			mainGroup = 265F2CEC2E78AC7D796CA935;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				56EFDABC042418948D0F29FB /* XCRemoteSwiftPackageReference "BigInt" */,
+				2DFD4C1348BA45E0295877BD /* XCRemoteSwiftPackageReference "rootshell-vnc" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = DCE6B8A6D9AF4A5E36D628FA /* Products */;
@@ -317,7 +154,6 @@
 			projectRoot = "";
 			targets = (
 				86AFB969464D68A52E1FB8B2 /* RemoteDesk */,
-				28B8505CFC3047E1664BF800 /* RemoteDeskTests */,
 			);
 		};
 /* End PBXProject section */
@@ -334,66 +170,22 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		1D16C6310112AFC22622A93B /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				17322C56230F3A9E6AE36AC8 /* ProtocolTests.swift in Sources */,
-				9A8EAEA79A86FF88F24C055B /* ReferenceVectors.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		204C1B9E8A416CCEAE5A25C9 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				46CE7009EE3C7F1EE8BCC6C8 /* AudioPlayer.swift in Sources */,
 				B65F2D55BB25B99012C887B4 /* BonjourDiscovery.swift in Sources */,
-				D4AC4A317908787A3179A40D /* Bytes.swift in Sources */,
-				D77478959C7F80F3B8FFD0DB /* Crypto.swift in Sources */,
-				8021F872A082DB35852E5DD9 /* FrameStore.swift in Sources */,
-				84B5CA49E2B749CE7ACBCFF8 /* HEVCDecoder.swift in Sources */,
-				A3EDD691DEF8ED2EE085CFD0 /* HPEngine.swift in Sources */,
-				D5AC11E0DA456A89E3D15278 /* HPSession.swift in Sources */,
-				06A26F250F83C99773D75CDA /* Handshake.swift in Sources */,
 				5131B0650546B9255FFBACA9 /* Host.swift in Sources */,
 				B47B11586C1CD4FD79B9E25F /* HostEditorView.swift in Sources */,
 				63B60E7E714F648383311F06 /* HostListView.swift in Sources */,
 				E17B0DF70E30918554CA194E /* HostStore.swift in Sources */,
-				5F9D8EA10A2DCD146102116E /* KeyboardCapture.swift in Sources */,
 				0B40EDF4708A480CE46AB8A3 /* Keychain.swift in Sources */,
-				9B87E7D183CC264FE1DC7816 /* Keysyms.swift in Sources */,
-				FAE1C0BD9017BD028957A4C5 /* MediaOffer.swift in Sources */,
-				8FA3A69954AF621ED910A39C /* Messages.swift in Sources */,
-				1FAF95A067FC0D9811DBA599 /* MetalFrameView.swift in Sources */,
-				A7333B083B76BD8921CA84E1 /* ModifierBar.swift in Sources */,
-				76E4EF3477EA717FA81F6BEA /* RTP.swift in Sources */,
-				99E2A2147845E7533545E777 /* RecordLayer.swift in Sources */,
-				5215F00005A176E48975C3C7 /* RemoteCanvas.swift in Sources */,
 				4402650832A633FB0A05B46F /* RemoteDeskApp.swift in Sources */,
-				C6FFFEFC86D67E6EC6997EB3 /* RemoteSession.swift in Sources */,
-				719DC1BFBC905D76B971E96E /* SRP.swift in Sources */,
-				9E604676EB541F201C9A9AC5 /* SRTP.swift in Sources */,
-				2BEAB3BD85F5A85913ED8C57 /* SessionControls.swift in Sources */,
 				2FB6FF4B0579B490FF6C8DC0 /* SessionView.swift in Sources */,
-				B7C5D85D3A7180C2FE96163B /* Shaders.metal in Sources */,
-				BEA9362D5A9025DBDEA76786 /* Sockets.swift in Sources */,
-				6B99FADBD0533D592DCB6861 /* VNCEngine.swift in Sources */,
-				17BFF68E187AA4A16F4FF951 /* VNCSession.swift in Sources */,
-				24421AB46CF93A1AECA1F191 /* VideoReceiver.swift in Sources */,
-				D41E5FB72968057AC4D027DE /* Zlib.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
-
-/* Begin PBXTargetDependency section */
-		C68575B6C0AE409C19A2871C /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 86AFB969464D68A52E1FB8B2 /* RemoteDesk */;
-			targetProxy = D231AB7CAC75285223BDB72A /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		241A8663BC06D4009E198B96 /* Debug */ = {
@@ -447,7 +239,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -466,7 +258,6 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = remotedesk;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = 5E7D5R7C83;
 				INFOPLIST_FILE = RemoteDesk/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -484,7 +275,6 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = remotedesk;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = 5E7D5R7C83;
 				INFOPLIST_FILE = RemoteDesk/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -542,7 +332,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -555,52 +345,9 @@
 			};
 			name = Release;
 		};
-		BB997E5BFFD22A7FC83D55AF /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				GENERATE_INFOPLIST_FILE = YES;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.syousif.bonvnc.RemoteDeskTests;
-				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TapVNC.app/TapVNC";
-			};
-			name = Release;
-		};
-		FB9080F6784FD8326A090ABC /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				GENERATE_INFOPLIST_FILE = YES;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.syousif.bonvnc.RemoteDeskTests;
-				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TapVNC.app/TapVNC";
-			};
-			name = Debug;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		0F17C2A90ACB31277021AFB6 /* Build configuration list for PBXNativeTarget "RemoteDeskTests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				FB9080F6784FD8326A090ABC /* Debug */,
-				BB997E5BFFD22A7FC83D55AF /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Debug;
-		};
 		525F6A9F30C5A90BB9F9CE88 /* Build configuration list for PBXProject "RemoteDesk" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -622,21 +369,21 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		56EFDABC042418948D0F29FB /* XCRemoteSwiftPackageReference "BigInt" */ = {
+		2DFD4C1348BA45E0295877BD /* XCRemoteSwiftPackageReference "rootshell-vnc" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/attaswift/BigInt";
+			repositoryURL = "https://github.com/kitknox/rootshell-vnc";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 5.3.0;
+				minimumVersion = 0.1.52;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		7951789C2B640833F95F8BE9 /* BigInt */ = {
+		E1FA10AF875FE45A565F5DFC /* rootshellVNC */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 56EFDABC042418948D0F29FB /* XCRemoteSwiftPackageReference "BigInt" */;
-			productName = BigInt;
+			package = 2DFD4C1348BA45E0295877BD /* XCRemoteSwiftPackageReference "rootshell-vnc" */;
+			productName = rootshellVNC;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
