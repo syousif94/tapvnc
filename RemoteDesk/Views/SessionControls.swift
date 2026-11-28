@@ -1,8 +1,8 @@
 import SwiftUI
 import rootshellVNC
 
-/// Two glass groups pinned to the bottom-trailing corner: [mic | keyboard] and [⌘Space | menu].
-/// The menu group morphs into a panel of session actions. Special keys live in `ModifierBar`.
+/// Two glass groups along the bottom edge: [menu | search | return] on the left and
+/// [mic | keyboard] on the right. The menu group morphs into a panel of session actions. Special keys live in `ModifierBar`.
 struct SessionControls: View {
     let title: String
     /// "Local" or "Tailscale".
@@ -28,20 +28,21 @@ struct SessionControls: View {
         // The menu group and the panel share one glass ID, so the capsule morphs into the panel and back.
         GlassGroup(spacing: 10) {
             HStack(alignment: .bottom, spacing: 10) {
-                if !expanded {
-                    micKeyboardGroup
-                        .glassSurface(in: Capsule(), interactive: true)
-                        .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .trailing)))
-                }
                 if expanded {
                     panel
                         .glassSurface(in: RoundedRectangle(cornerRadius: 28, style: .continuous),
                                       id: "controls", namespace: glassNamespace)
-                        .transition(.opacity.combined(with: .scale(scale: 0.85, anchor: .bottomTrailing)))
+                        .transition(.opacity.combined(with: .scale(scale: 0.85, anchor: .bottomLeading)))
                 } else {
                     shortcutMenuGroup
                         .glassSurface(in: Capsule(), interactive: true, id: "controls", namespace: glassNamespace)
                         .transition(.opacity)
+                }
+                Spacer(minLength: 0)
+                if !expanded {
+                    micKeyboardGroup
+                        .glassSurface(in: Capsule(), interactive: true)
+                        .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .trailing)))
                 }
             }
             .animation(.spring(duration: 0.35), value: dictation.isActive)
@@ -78,26 +79,9 @@ struct SessionControls: View {
         .padding(.horizontal, 12)
     }
 
-    /// ⌘Space (Super on Linux) and the menu button.
+    /// The menu button, search (⌘Space on a Mac, Super on Linux) and Return.
     private var shortcutMenuGroup: some View {
         HStack(spacing: 6) {
-            Button {
-                session?.spotlight()
-            } label: {
-                Group {
-                    if isLinux {
-                        Image(systemName: "square.grid.3x3").font(.title3.weight(.semibold))
-                    } else {
-                        Text("⌘␣").font(.title3.weight(.semibold))
-                            .lineLimit(1).fixedSize()
-                    }
-                }
-                .frame(minWidth: 44, minHeight: 48)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(isLinux ? "Activities" : "Spotlight")
-
             Button {
                 setExpanded(true)
             } label: {
@@ -106,6 +90,23 @@ struct SessionControls: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Show Controls")
+
+            Button {
+                session?.spotlight()
+            } label: {
+                glyph("magnifyingglass", tint: false)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(isLinux ? "Activities" : "Spotlight")
+
+            Button {
+                session?.key(Keysym.returnKey, down: true)
+                session?.key(Keysym.returnKey, down: false)
+            } label: {
+                glyph("return", tint: false)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Return")
         }
         .padding(.horizontal, 12)
     }

@@ -69,7 +69,7 @@ struct SessionView: View {
                     .padding(.horizontal, 12)
                     .animation(.spring(duration: 0.3), value: dictation.isActive)
                 }
-                .overlay(alignment: .bottomTrailing) {
+                .overlay(alignment: .bottom) {
                     SessionControls(
                         title: title,
                         route: session?.endpoint.route.rawValue,
@@ -97,7 +97,7 @@ struct SessionView: View {
                         // Hug the physical screen edge rather than the (wide, on Duo) side insets.
                         // The view must fill the container so its edges reach the safe area and
                         // `ignoresSafeArea` can extend it; a small view wouldn't be affected.
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                         .ignoresSafeArea(.container, edges: .horizontal)
                 }
 
