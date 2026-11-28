@@ -91,12 +91,11 @@ private struct HostRow: View {
                 Text(subtitle)
                     .font(.caption).foregroundStyle(.secondary)
                     .lineLimit(1)
-                HStack(spacing: 6) {
-                    if isNearby { chip("Nearby", "wifi") }
-                    if host.tailscaleEndpoint != nil { chip("Tailscale", "point.3.filled.connected.trianglepath.dotted") }
-                    if let d = host.lastConnected {
-                        Text(d, style: .relative).font(.caption2).foregroundStyle(.tertiary).lineLimit(1)
-                    }
+                if let details {
+                    details
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                        .lineLimit(1)
                 }
             }
             Spacer(minLength: 0)
@@ -109,14 +108,15 @@ private struct HostRow: View {
         return host.username.isEmpty ? address : "\(host.username)@\(address)"
     }
 
-    private func chip(_ title: String, _ icon: String) -> some View {
-        Label(title, systemImage: icon)
-            .font(.caption2.weight(.medium))
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 6).padding(.vertical, 2)
-            .background(.quaternary, in: Capsule())
-            .lineLimit(1)
-            .fixedSize()
+    /// One quiet line: "Nearby · Tailscale · 2 hours ago".
+    private var details: Text? {
+        var parts: [Text] = []
+        if isNearby { parts.append(Text("Nearby")) }
+        if host.tailscaleEndpoint != nil { parts.append(Text("Tailscale")) }
+        if let d = host.lastConnected { parts.append(Text(d, format: .relative(presentation: .named))) }
+        guard var line = parts.first else { return nil }
+        for p in parts.dropFirst() { line = line + Text(" · ") + p }
+        return line
     }
 }
 
@@ -133,24 +133,14 @@ private struct Thumbnail: View {
                     .aspectRatio(contentMode: .fill)
             } else {
                 Color(.secondarySystemFill)
-                Image(systemName: host.kind.icon)
-                    .font(.title2)
-                    .foregroundStyle(.tint)
+                Image(systemName: host.kind == .linux ? "terminal" : "display")
+                    .font(.title2.weight(.light))
+                    .foregroundStyle(.tertiary)
             }
         }
         .frame(width: 112, height: 70)
         .clipShape(shape)
         .overlay(shape.strokeBorder(.separator, lineWidth: 0.5))
-        .overlay(alignment: .bottomTrailing) {
-            if Thumbnails.shared.image(for: host.id) != nil {
-                Image(systemName: host.kind.icon)
-                    .font(.caption2.weight(.bold))
-                    .foregroundStyle(.white)
-                    .padding(4)
-                    .background(.black.opacity(0.55), in: Circle())
-                    .padding(4)
-            }
-        }
         .accessibilityHidden(true)
     }
 }
