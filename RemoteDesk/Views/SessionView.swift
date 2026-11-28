@@ -79,7 +79,17 @@ struct SessionView: View {
                         showKeyboard: $showKeyboard,
                         showStats: $showStats,
                         expanded: $controlsExpanded,
-                        onDictate: { dictation.start() },
+                        dictation: dictation,
+                        onMic: {
+                            if dictation.phase == .listening {
+                                let text = dictation.finish()
+                                if !text.isEmpty { session?.type(text, modifiers: []) }
+                            } else if dictation.isActive {
+                                dictation.cancel()
+                            } else {
+                                dictation.start()
+                            }
+                        },
                         onUpload: { pickingUpload = true },
                         onDownloads: { showDownloads = true },
                         onDisconnect: { session?.disconnect(); dismiss() })

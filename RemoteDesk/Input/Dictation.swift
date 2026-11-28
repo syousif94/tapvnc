@@ -11,6 +11,8 @@ final class Dictation {
     private(set) var phase: Phase = .idle
     /// What's been heard so far; updates live.
     private(set) var transcript = ""
+    /// Recent microphone levels, 0…1, newest last. Drives the level meter.
+    private(set) var levels: [Float] = Array(repeating: 0, count: 9)
 
     var isActive: Bool { phase != .idle }
 
@@ -44,6 +46,7 @@ final class Dictation {
     }
 
     func cancel() {
+        levels = Array(repeating: 0, count: levels.count)
         task?.cancel()
         task = nil
         request = nil
@@ -72,8 +75,10 @@ final class Dictation {
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
         input.removeTap(onBus: 0)
-        input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
+        input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
             request.append(buffer)
+            let level = Self.level(of: buffer)
+            Task { @MainActor in self?.push(level) }
         }
         engine.prepare()
         try engine.start()
@@ -88,6 +93,22 @@ final class Dictation {
             }
         }
         phase = .listening
+    }
+
+    private func push(_ level: Float) {
+        guard phase == .listening else { return }
+        levels.removeFirst()
+        levels.append(level)
+    }
+
+    /// RMS loudness mapped from -50…0 dB to 0…1.
+    private nonisolated static func level(of buffer: AVAudioPCMBuffer) -> Float {
+        guard let data = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return 0 }
+        let n = Int(buffer.frameLength)
+        var sum: Float = 0
+        for i in 0..<n { sum += data[i] * data[i] }
+        let db = 20 * log10(max(sqrt(sum / Float(n)), 1e-6))
+        return min(1, max(0, (db + 50) / 50))
     }
 
     private func stopAudio() {

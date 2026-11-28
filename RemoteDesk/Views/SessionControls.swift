@@ -1,8 +1,8 @@
 import SwiftUI
 import rootshellVNC
 
-/// A glass button group pinned to the bottom-trailing corner: a keyboard toggle, and a menu button
-/// that morphs the whole group into a panel of session actions. Special keys live in `ModifierBar`.
+/// Two glass groups pinned to the bottom-trailing corner: [mic | keyboard] and [⌘Space | menu].
+/// The menu group morphs into a panel of session actions. Special keys live in `ModifierBar`.
 struct SessionControls: View {
     let title: String
     /// "Local" or "Tailscale".
@@ -14,7 +14,9 @@ struct SessionControls: View {
     @Binding var showStats: Bool
     /// Owned by the parent so it can collapse the panel when a tap lands outside it.
     @Binding var expanded: Bool
-    var onDictate: () -> Void
+    let dictation: Dictation
+    /// Starts dictation, or sends what's been heard when it's running.
+    var onMic: () -> Void
     var onUpload: () -> Void
     var onDownloads: () -> Void
     var onDisconnect: () -> Void
@@ -23,18 +25,26 @@ struct SessionControls: View {
     @Namespace private var glassNamespace
 
     var body: some View {
-        // The group and the panel share one glass ID, so the capsule morphs into the panel and back.
-        GlassGroup(spacing: 12) {
-            if expanded {
-                panel
-                    .glassSurface(in: RoundedRectangle(cornerRadius: 28, style: .continuous),
-                                  id: "controls", namespace: glassNamespace)
-                    .transition(.opacity.combined(with: .scale(scale: 0.85, anchor: .bottomTrailing)))
-            } else {
-                buttonGroup
-                    .glassSurface(in: Capsule(), interactive: true, id: "controls", namespace: glassNamespace)
-                    .transition(.opacity)
+        // The menu group and the panel share one glass ID, so the capsule morphs into the panel and back.
+        GlassGroup(spacing: 10) {
+            HStack(alignment: .bottom, spacing: 10) {
+                if !expanded {
+                    micKeyboardGroup
+                        .glassSurface(in: Capsule(), interactive: true)
+                        .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .trailing)))
+                }
+                if expanded {
+                    panel
+                        .glassSurface(in: RoundedRectangle(cornerRadius: 28, style: .continuous),
+                                      id: "controls", namespace: glassNamespace)
+                        .transition(.opacity.combined(with: .scale(scale: 0.85, anchor: .bottomTrailing)))
+                } else {
+                    shortcutMenuGroup
+                        .glassSurface(in: Capsule(), interactive: true, id: "controls", namespace: glassNamespace)
+                        .transition(.opacity)
+                }
             }
+            .animation(.spring(duration: 0.35), value: dictation.isActive)
         }
     }
 
@@ -42,36 +52,71 @@ struct SessionControls: View {
         withAnimation(.spring(duration: 0.35)) { expanded = value }
     }
 
-    /// The keyboard toggle and the menu button, sharing one glass capsule. Icon frames are kept
-    /// narrow so the gap between the icons matches the padding at the capsule's ends.
-    private var buttonGroup: some View {
+    /// Dictation and the on-screen keyboard. While dictating, the mic becomes a live level meter.
+    private var micKeyboardGroup: some View {
         HStack(spacing: 6) {
+            Button(action: onMic) {
+                if dictation.phase == .listening {
+                    MicLevels(levels: dictation.levels)
+                        .frame(width: 64, height: 48)
+                        .contentShape(Rectangle())
+                } else {
+                    glyph(dictation.isActive ? "mic.fill" : "mic", tint: dictation.isActive)
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(dictation.phase == .listening ? "Send Dictation" : "Dictate")
+
             Button {
                 showKeyboard.toggle()
             } label: {
-                Image(systemName: showKeyboard ? "keyboard.chevron.compact.down" : "keyboard")
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(showKeyboard ? Color.accentColor : .primary)
-                    .frame(width: 34, height: 48)
-                    .contentShape(Rectangle())
+                glyph(showKeyboard ? "keyboard.chevron.compact.down" : "keyboard", tint: showKeyboard)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(showKeyboard ? "Hide Keyboard" : "Show Keyboard")
+        }
+        .padding(.horizontal, 12)
+    }
+
+    /// ⌘Space (Super on Linux) and the menu button.
+    private var shortcutMenuGroup: some View {
+        HStack(spacing: 6) {
+            Button {
+                session?.spotlight()
+            } label: {
+                Group {
+                    if isLinux {
+                        Image(systemName: "square.grid.3x3").font(.title3.weight(.semibold))
+                    } else {
+                        Text("⌘␣").font(.title3.weight(.semibold))
+                            .lineLimit(1).fixedSize()
+                    }
+                }
+                .frame(minWidth: 44, minHeight: 48)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(isLinux ? "Activities" : "Spotlight")
 
             Button {
                 setExpanded(true)
             } label: {
                 // Vertical ellipsis; rotated so it also works before the `ellipsis.vertical` symbol existed.
-                Image(systemName: "ellipsis")
-                    .rotationEffect(.degrees(90))
-                    .font(.title3.weight(.semibold))
-                    .frame(width: 34, height: 48)
-                    .contentShape(Rectangle())
+                glyph("ellipsis", tint: false).rotationEffect(.degrees(90))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Show Controls")
         }
         .padding(.horizontal, 12)
+    }
+
+    /// Icon frames are kept narrow so the gap between icons matches the padding at the capsule's ends.
+    private func glyph(_ name: String, tint: Bool) -> some View {
+        Image(systemName: name)
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(tint ? Color.accentColor : .primary)
+            .frame(width: 34, height: 48)
+            .contentShape(Rectangle())
     }
 
     private var panel: some View {
@@ -114,37 +159,11 @@ struct SessionControls: View {
 
             ScrollView {
                 VStack(spacing: 0) {
+                    // Pointer
                     row(inputMode == .trackpad ? "Trackpad" : "Touch", inputMode.icon,
                         detail: "Input") {
                         inputMode = inputMode == .trackpad ? .touch : .trackpad
                     }
-                    row("Dictate", "mic") { close(then: onDictate) }
-                    row(isLinux ? "Activities" : "Spotlight", "magnifyingglass", detail: isLinux ? "Super" : "⌘Space") {
-                        session?.spotlight()
-                        setExpanded(false)
-                    }
-                    divider
-                    row("Upload Files…", "square.and.arrow.up") { close(then: onUpload) }
-                        .disabled(session?.fileTransfers.canUpload != true)
-                    row("Downloads", "square.and.arrow.down",
-                        detail: activeTransfers > 0 ? "\(activeTransfers) active" : nil) { close(then: onDownloads) }
-                    divider
-                    if let session {
-                        if PiPController.isSupported {
-                            row(session.pip.isActive ? "Exit Picture in Picture" : "Picture in Picture",
-                                session.pip.isActive ? "pip.exit" : "pip.enter") {
-                                session.pip.toggle()
-                                setExpanded(false)
-                            }
-                            .disabled(!session.pip.isPossible && !session.pip.isActive)
-                        }
-                        row(session.audioMuted ? "Unmute" : "Mute",
-                            session.audioMuted ? "speaker.slash" : "speaker.wave.2") { session.audioMuted.toggle() }
-                        row("Refresh", "arrow.clockwise") { session.refreshVideo() }
-                    }
-                    row("Stats", "speedometer", checked: showStats) { showStats.toggle() }
-                    divider
-
                     HStack(spacing: 12) {
                         Image(systemName: "cursorarrow").font(.caption).frame(width: 24)
                         Slider(value: $cursorScale, in: 0.5...3, step: 0.25)
@@ -156,6 +175,16 @@ struct SessionControls: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel("Cursor Size")
 
+                    divider
+                    row("Upload Files…", "square.and.arrow.up") { close(then: onUpload) }
+                        .disabled(session?.fileTransfers.canUpload != true)
+                    row("Downloads", "square.and.arrow.down",
+                        detail: activeTransfers > 0 ? "\(activeTransfers) active" : nil) { close(then: onDownloads) }
+                    divider
+                    if let session {
+                        row("Refresh", "arrow.clockwise") { session.refreshVideo() }
+                    }
+                    row("Stats", "speedometer", checked: showStats) { showStats.toggle() }
                     divider
                     row("Disconnect", "power", role: .destructive, action: onDisconnect)
                 }
@@ -248,5 +277,21 @@ extension View {
         } else {
             self.background(.ultraThinMaterial, in: shape)
         }
+    }
+}
+
+/// A live microphone level meter: recent levels as rounded bars, newest on the right.
+private struct MicLevels: View {
+    let levels: [Float]
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 3) {
+            ForEach(Array(levels.enumerated()), id: \.offset) { _, level in
+                Capsule()
+                    .fill(Color.red)
+                    .frame(width: 3, height: 4 + CGFloat(level) * 22)
+            }
+        }
+        .animation(.linear(duration: 0.08), value: levels)
     }
 }

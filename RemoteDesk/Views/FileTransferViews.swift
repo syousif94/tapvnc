@@ -163,10 +163,6 @@ struct DictationBar: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: "mic.fill")
-                .font(.title3)
-                .foregroundStyle(dictation.phase == .listening ? Color.red : .secondary)
-                .symbolEffect(.pulse, isActive: dictation.phase == .listening)
             Group {
                 switch dictation.phase {
                 case .failed(let message):
